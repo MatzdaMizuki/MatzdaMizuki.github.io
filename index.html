@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizuki Matsuda – Projects</title>
+<meta name="description" content="Product leader moving into engineering. Software projects from my BSc Computer Science (University of London, Goldsmiths): audio, graphics, algorithms and AI.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="portrait" src="media/mizuki.jpg" alt="Portrait of Mizuki Matsuda" width="168" height="168">
+  <p class="eyebrow">Mizuki Matsuda · Tokyo</p>
+  <h1>Product leader,<br>now building software.</h1>
+  <p class="lede">I'm finishing a BSc in Computer Science (University of London, Goldsmiths). These are the things I built along the way: audio tools, graphics, algorithms and AI. Each one has the code, a short demo and a write-up.</p>
+  <p class="links">
+    <a href="https://github.com/MatzdaMizuki">GitHub</a>
+    <a href="https://www.linkedin.com/in/mizuki-matsuda/">LinkedIn</a>
+  </p>
+</header>
+
+<main>
+  <h2 class="section">Projects</h2>
+  <div class="grid">
+
+    <article class="tile">
+      <img src="media/dj-app.png" alt="DJ App: two-deck mixer with waveforms" loading="lazy">
+      <video src="media/dj-app.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="caption">
+        <span class="course">CM2005 · Object-oriented programming</span>
+        <h3>DJ App</h3>
+        <p>A two-deck DJ mixer in C++ with live waveforms, speed and volume control, and playlists.</p>
+        <p class="tags">C++17 · JUCE · CMake</p>
+        <p class="actions"><a href="https://github.com/MatzdaMizuki/dj-app">Code</a><a href="https://github.com/MatzdaMizuki/dj-app#readme">Demo and report</a></p>
+      </div>
+    </article>
+
+    <article class="tile">
+      <img src="media/creatures.png" alt="Graph: climbing fitness over generations for population sizes 10, 20 and 30" loading="lazy">
+      <div class="caption">
+        <span class="course">CM3020 · Artificial intelligence</span>
+        <h3>Mountain-Climbing Creatures</h3>
+        <p>A genetic algorithm evolves jointed creatures to climb a mountain in physics simulation, plus two extensions that honestly did not beat the baseline.</p>
+        <p class="tags">Python · PyBullet · Genetic algorithms</p>
+        <p class="actions"><a href="https://github.com/MatzdaMizuki/mountain-climbing-creatures">Write-up and results</a></p>
+      </div>
+    </article>
+
+    <article class="tile">
+      <img src="media/music-visualiser.jpg" alt="Music Visualiser: children cut-outs travelling over a Fibonacci grid, reacting to Bach" loading="lazy">
+      <video src="media/music-visualiser.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="caption">
+        <span class="course">CM1010 · Programming II</span>
+        <h3>Music Visualiser</h3>
+        <p>Five real-time pages that react to music in p5.js: FFT spectrum, beat-triggered fireworks, a Perlin-noise flow field and a particle circle. Plays Bach's Goldberg Variations (CC0) with on-screen explanations of what each visual means. Try it live in your browser.</p>
+        <p class="tags">JavaScript · p5.js · p5.sound</p>
+        <p class="actions"><a href="https://matzdamizuki.github.io/music-visualiser/">Live demo</a><a href="https://github.com/MatzdaMizuki/music-visualiser">Code</a></p>
+      </div>
+    </article>
+
+    <article class="tile soon">
+      <div class="caption">
+        <span class="course">CM3010 · Databases</span>
+        <h3>LNG Price Analysis</h3>
+        <p>SQL analysis of commodity prices, drawing on my energy-industry experience. Coming soon.</p>
+      </div>
+    </article>
+
+  </div>
+
+  <h2 class="section">About</h2>
+  <p class="about">Before software engineering I worked in product and strategy across automotive software, ridesharing, e-commerce and energy, in Japan, Europe and the Middle East. I'm now moving into hands-on technical work, and this page is where I keep the evidence: real code, short demos, and clear write-ups of what worked and what did not.</p>
+</main>
+
+<footer>© Mizuki Matsuda · Built on GitHub Pages</footer>
+
+<script>
+// Play a tile's clip on hover/focus; keep it still for people who prefer reduced motion.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.tile').forEach(function (tile) {
+    var v = tile.querySelector('video');
+    if (!v) return;
+    var play = function () { v.play().catch(function () {}); tile.classList.add('playing'); };
+    var stop = function () { v.pause(); v.currentTime = 0; tile.classList.remove('playing'); };
+    tile.addEventListener('mouseenter', play);
+    tile.addEventListener('mouseleave', stop);
+    tile.addEventListener('focusin', play);
+    tile.addEventListener('focusout', stop);
+  });
+})();
+</script>
+</body>
+</html>
