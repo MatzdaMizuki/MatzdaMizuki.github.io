@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snooker · p5.js + Matter.js</title>
+  <style>
+    body { margin: 0; background: #0b1d12; color: #e8f3ec; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    h1 { font-size: 22px; margin: 18px 0 4px; }
+    p.sub { margin: 0 0 14px; color: #a9c4b3; font-size: 14px; }
+    main { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; padding: 0 16px 30px; }
+    .help { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px 18px; max-width: 300px; font-size: 14px; line-height: 1.5; }
+    .help h2 { margin: 0 0 8px; font-size: 15px; }
+    .help kbd { background: #fff; color: #0b1d12; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
+    .help ul { padding-left: 18px; margin: 0; }
+    a { color: #8fd3a8; }
+  </style>
+  <script src="libraries/p5.min.js"></script>
+  <script src="libraries/matter.js"></script>
+  <script src="physics.js"></script>
+  <script src="sketch.js"></script>
+</head>
+<body>
+  <h1>Snooker</h1>
+  <p class="sub">A physics game built with p5.js and Matter.js (Graphics Programming, University of London)</p>
+  <main>
+    <div id="game"></div>
+    <div class="help">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Click inside the D</b> (the half-circle on the left) to place the white ball.</li>
+        <li><b>Drag</b> back from the white ball and release to shoot. The further you pull, the harder the shot.</li>
+        <li>Pot a red, then a colour, and so on. Potting in the wrong order shows a warning.</li>
+        <li><kbd>1</kbd> standard triangle, <kbd>2</kbd> random reds, <kbd>3</kbd> random reds and colours</li>
+        <li><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> easy mode with larger pockets and balls near the pockets</li>
+        <li><kbd>G</kbd> Ghost Rival: replays your previous shot so you can compete with yourself</li>
+      </ul>
+      <p style="margin:10px 0 0"><a href="https://github.com/MatzdaMizuki/MatzdaMizuki.github.io/tree/main/snooker">Source code</a></p>
+    </div>
+  </main>
+</body>
+</html>
