@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases and Distributed Systems: Learning Notes | Mizuki Matsuda</title>
+<meta name="description" content="Study notes from CM3010 Databases and Advanced Data Structures: ER modelling, SQL basics, CAP theorem, ACID vs BASE, MapReduce.">
+<style>
+:root { --bg:#f5f4f0; --ink:#16161a; --muted:#6a6a70; --accent:#e4572e; --card:#fff; --radius:14px; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Helvetica Neue",Arial,sans-serif; }
+a { color:var(--accent); }
+header, main, footer { max-width:860px; margin:0 auto; padding:0 24px; }
+header { padding-top:64px; padding-bottom:16px; }
+.eyebrow { margin:0 0 12px; color:var(--muted); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
+h1 { margin:0 0 16px; font-size:clamp(1.9rem,5vw,3rem); line-height:1.1; letter-spacing:-.02em; }
+.lede { color:#33333a; font-size:1.05rem; max-width:640px; margin:0 0 20px; }
+.back a { display:inline-block; padding:7px 16px; border:1.5px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-size:.9rem; }
+.back a:hover { background:var(--ink); color:#fff; }
+nav { margin:24px 0 8px; display:flex; gap:10px; flex-wrap:wrap; }
+nav a { font-size:.9rem; text-decoration:none; color:var(--muted); border-bottom:1px solid transparent; }
+nav a:hover { color:var(--ink); border-color:var(--ink); }
+h2 { margin:48px 0 6px; font-size:1.5rem; letter-spacing:-.01em; }
+.sub { margin:0 0 20px; color:var(--muted); font-size:.95rem; }
+.card { background:var(--card); border-radius:var(--radius); padding:22px 24px; margin:0 0 16px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.card h3 { margin:0 0 8px; font-size:1.1rem; }
+.card p { margin:0 0 10px; }
+.card p:last-child { margin-bottom:0; }
+.tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:#fbe6df; color:#a63a1b; border-radius:6px; padding:2px 8px; margin-bottom:8px; }
+dl { margin:0; }
+dt { font-weight:650; margin-top:12px; }
+dd { margin:2px 0 0; color:#33333a; }
+table { width:100%; border-collapse:collapse; font-size:.95rem; }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #e6e4de; vertical-align:top; }
+th { color:var(--muted); font-weight:600; font-size:.85rem; }
+pre { background:#16161a; color:#f1f1f1; padding:16px; border-radius:10px; overflow:auto; font-size:.85rem; line-height:1.5; }
+.note { font-size:.9rem; color:var(--muted); }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 0; }
+.steps div { background:#faf9f6; border:1px solid #e6e4de; border-radius:10px; padding:14px; }
+.steps b { display:block; margin-bottom:4px; }
+@media (max-width:640px) { .steps { grid-template-columns:1fr; } }
+footer { padding-top:40px; padding-bottom:56px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">CM3010 Databases · Advanced Data Structures</p>
+  <h1>Databases and distributed systems: my learning notes</h1>
+  <p class="lede">The concepts I studied while preparing for the Databases module: how to design a relational database, and why large-scale systems make different trade-offs. I use these ideas when I work with data such as commodity price series.</p>
+  <p class="back"><a href="https://matzdamizuki.github.io">← Back to portfolio</a></p>
+  <nav>
+    <a href="#design">1. Designing a database</a>
+    <a href="#sql">2. DDL and DML</a>
+    <a href="#cap">3. CAP, ACID and BASE</a>
+    <a href="#mapreduce">4. MapReduce</a>
+    <a href="#glossary">5. Glossary</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="design">
+  <h2>1. Designing a database</h2>
+  <p class="sub">Week 3 · Entity-relationship (ER) modelling</p>
+  <div class="card">
+    <p>An ER model is a way to plan the structure of a database on paper before building it. It has three building blocks.</p>
+    <dl>
+      <dt>Entity</dt><dd>A "thing" you want to store data about, such as a Student, a Course or a Library Book.</dd>
+      <dt>Attribute</dt><dd>A property of an entity. A Student might have a name, an ID and a date of birth.</dd>
+      <dt>Relationship</dt><dd>How entities connect. A Student "enrolls in" a Course.</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <span class="tag">Key rule</span>
+    <h3>Where the foreign key goes in a one-to-many relationship</h3>
+    <p>In a 1:m (or m:1) relationship, the foreign key sits on the <b>many</b> side. The "one" side lends its primary key, and the "many" side holds the foreign key that borrows it.</p>
+    <p class="note">Example: one Course has many Enrolments, so the Enrolment table stores the course ID.</p>
+  </div>
+</section>
+
+<section id="sql">
+  <h2>2. DDL and DML</h2>
+  <p class="sub">Week 3 · The two halves of SQL</p>
+  <div class="card">
+    <table>
+      <tr><th></th><th>DDL: Data Definition Language</th><th>DML: Data Manipulation Language</th></tr>
+      <tr><td><b>Purpose</b></td><td>Defines the structure: creates and changes tables</td><td>Works with the data inside the structure: reads and writes rows</td></tr>
+      <tr><td><b>Typical commands</b></td><td>CREATE, ALTER, DROP</td><td>SELECT, INSERT, UPDATE, DELETE</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Illustration: the 1:m rule in SQL</h3>
+    <p class="note">A small example I wrote to show the idea. It is not from a course submission.</p>
+<pre>-- DDL: define the structure
+CREATE TABLE course (
+  course_id INT PRIMARY KEY,
+  title     VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE enrolment (
+  enrolment_id INT PRIMARY KEY,
+  student_name VARCHAR(100) NOT NULL,
+  course_id    INT NOT NULL,                 -- foreign key on the "many" side
+  FOREIGN KEY (course_id) REFERENCES course(course_id)
+);
+
+-- DML: work with the data
+INSERT INTO course VALUES (1, 'Databases');
+INSERT INTO enrolment VALUES (1, 'Aiko', 1);
+
+SELECT c.title, COUNT(*) AS students
+FROM course c
+JOIN enrolment e ON e.course_id = c.course_id
+GROUP BY c.title;</pre>
+  </div>
+</section>
+
+<section id="cap">
+  <h2>3. CAP, ACID and BASE</h2>
+  <p class="sub">Week 11 · Reading: Eric Brewer, "CAP Twelve Years Later" (2012)</p>
+  <div class="card">
+    <h3>The core idea</h3>
+    <p>A distributed database runs on many <b>nodes</b>, which are individual computers. When the network between them breaks (a <b>partition</b>), the system cannot guarantee both perfect consistency and full availability. It has to <b>forfeit</b> one of them for the duration of the partition. Brewer's point is that partitions are rare, so the choice is narrower and more flexible than the old "pick two of three" slogan suggests.</p>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th></th><th>ACID</th><th>BASE</th></tr>
+      <tr><td><b>Stands for</b></td><td>Atomicity, Consistency, Isolation, Durability</td><td>Basically Available, Soft state, Eventually consistent</td></tr>
+      <tr><td><b>Priority</b></td><td>Strict correctness and isolation, even at the cost of availability</td><td>Stay available first and let data converge later</td></tr>
+      <tr><td><b>Typical fit</b></td><td>Traditional relational databases (banking, orders)</td><td>Large distributed systems that must stay up</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="mapreduce">
+  <h2>4. MapReduce</h2>
+  <p class="sub">Week 11 · Reading: Dean and Ghemawat, "MapReduce: A Flexible Data Processing Tool" (2010)</p>
+  <div class="card">
+    <p>MapReduce is a programming model from Google for running large batch jobs in parallel across thousands of servers. It works in three phases.</p>
+    <div class="steps">
+      <div><b>1. Map</b>Each node reads a local chunk of raw input and emits intermediate key-value pairs.</div>
+      <div><b>2. Shuffle and sort</b>The system collects and groups all pairs with the same key across the network.</div>
+      <div><b>3. Reduce</b>Reducer nodes aggregate each group (for example, count or sum) into the final result.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Why it is useful</h3>
+    <dl>
+      <dt>Storage independence</dt><dd>It runs directly on raw files, with no long step of loading the data into a database first.</dd>
+      <dt>Fine-grained fault tolerance</dt><dd>If one worker fails during a long job, only its sub-task is re-run, not the whole job.</dd>
+      <dt>Protocol Buffers</dt><dd>A compact binary data format that avoids slow text parsing. The paper reports it as much faster than parsing text formats such as CSV.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="glossary">
+  <h2>5. Glossary</h2>
+  <p class="sub">Plain-language definitions I wrote to check my own understanding</p>
+  <div class="card">
+    <dl>
+      <dt>Inverted index</dt><dd>The foundation of search engines. It works like the index at the back of a textbook: each word points straight to the documents that contain it.</dd>
+      <dt>B-tree</dt><dd>A balanced, sorted index structure on disk. It lets the database search, add and delete entries in very few steps.</dd>
+      <dt>Schema</dt><dd>The blueprint of a database: which tables and columns exist, and which data types they allow.</dd>
+      <dt>Parallel database</dt><dd>One database that uses several processors at the same time to answer queries faster.</dd>
+      <dt>Distributed file system</dt><dd>Files spread across many servers that look like one unified drive to the user.</dd>
+      <dt>Run-time system</dt><dd>The background engine that assigns tasks, schedules work and recovers from node failures while a program runs.</dd>
+      <dt>Hadoop</dt><dd>An open-source framework modelled on Google's MapReduce paper, for storing and processing very large data on ordinary server clusters.</dd>
+      <dt>Vertica</dt><dd>A commercial column-store database built for fast analytical queries across large datasets.</dd>
+      <dt>Hash function</dt><dd>In databases, used to decide quickly which node or disk should hold a value, not for encryption.</dd>
+      <dt>Disk seek</dt><dd>The physical movement of a hard-disk arm to a new location. Millions of tiny files cause many seeks and slow everything down.</dd>
+      <dt>Batch processing vs parallel systems</dt><dd>Batch processing is about <i>when</i> you process data: save it up and run one large job. Parallel and distributed systems are about <i>how</i> the computation runs: many processors or servers working at once.</dd>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>These are my own study notes, written while preparing for the module. Course code and the original slides are not published here.</p>
+  <p>© Mizuki Matsuda · <a href="https://github.com/MatzdaMizuki">GitHub</a> · <a href="https://www.linkedin.com/in/mizuki-matsuda/">LinkedIn</a></p>
+</footer>
+</body>
+</html>
