@@ -1,0 +1,25 @@
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Webcam Image Processing - Mizuki Matsuda</title>
+
+    <script src="./libraries/p5.min.js"></script>
+    <script src="./libraries/objectdetect.js"></script>
+    <script src="./libraries/objectdetect.frontalface.js"></script>
+    <script src="./libraries/flow.js"></script>
+    <script src="sketch.js"></script>
+</head>
+
+<body>
+    <!-- P5.js creates canvas here -->
+    <div style="position:absolute; top:720px; left:10px; max-width:940px; font:15px/1.5 system-ui,sans-serif; color:#333;">
+      <p><b>Webcam image-processing demo.</b> Allow camera access, then press <b>Space</b> (or click the grid) to take a snapshot.
+      Each panel shows a stage: grayscale, RGB channels, thresholds (sliders), HSV and LAB colour spaces and face detection.
+      Keys <b>0-4</b> change how the detected face is shown. The large LAB panel shows movement as optical-flow arrows.
+      Nothing is uploaded; everything runs in your browser.
+      <a href="https://github.com/MatzdaMizuki/MatzdaMizuki.github.io/tree/main/image-processing">Code and notes</a> &middot; <a href="../">Back to portfolio</a></p>
+    </div>
+</body>
+
+</html>
