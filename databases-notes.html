@@ -5,29 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Databases and Distributed Systems: Learning Notes | Mizuki Matsuda</title>
 <meta name="description" content="Study notes from CM3010 Databases and Advanced Data Structures: ER modelling, SQL basics, CAP theorem, ACID vs BASE, MapReduce.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap">
 <style>
-:root { --bg:#f5f4f0; --ink:#16161a; --muted:#6a6a70; --accent:#e4572e; --card:#fff; --radius:14px; }
+:root { --bg:#f4f4f4; --ink:#05050f; --muted:#5d5d6b; --accent:#00907f; --card:#fff; --radius:0px; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Helvetica Neue",Arial,sans-serif; }
+  font-family:Roboto,"Helvetica Neue",Helvetica,"Hiragino Sans",Arial,sans-serif; font-weight:300; }
 a { color:var(--accent); }
 header, main, footer { max-width:860px; margin:0 auto; padding:0 24px; }
 header { padding-top:64px; padding-bottom:16px; }
 .eyebrow { margin:0 0 12px; color:var(--muted); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; }
-h1 { margin:0 0 16px; font-size:clamp(1.9rem,5vw,3rem); line-height:1.1; letter-spacing:-.02em; }
+h1 { font-weight:300; margin:0 0 16px; font-size:clamp(1.9rem,5vw,3rem); line-height:1.1; letter-spacing:-.02em; }
 .lede { color:#33333a; font-size:1.05rem; max-width:640px; margin:0 0 20px; }
-.back a { display:inline-block; padding:7px 16px; border:1.5px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-size:.9rem; }
+.back a { display:inline-block; padding:7px 16px; border:1.5px solid var(--ink); border-radius:0; color:var(--ink); text-decoration:none; font-size:.9rem; }
 .back a:hover { background:var(--ink); color:#fff; }
 nav { margin:24px 0 8px; display:flex; gap:10px; flex-wrap:wrap; }
 nav a { font-size:.9rem; text-decoration:none; color:var(--muted); border-bottom:1px solid transparent; }
 nav a:hover { color:var(--ink); border-color:var(--ink); }
-h2 { margin:48px 0 6px; font-size:1.5rem; letter-spacing:-.01em; }
+h2 { font-weight:300; color:#00a894; margin:48px 0 6px; font-size:1.7rem; letter-spacing:-.01em; }
 .sub { margin:0 0 20px; color:var(--muted); font-size:.95rem; }
 .card { background:var(--card); border-radius:var(--radius); padding:22px 24px; margin:0 0 16px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
 .card h3 { margin:0 0 8px; font-size:1.1rem; }
 .card p { margin:0 0 10px; }
 .card p:last-child { margin-bottom:0; }
-.tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:#fbe6df; color:#a63a1b; border-radius:6px; padding:2px 8px; margin-bottom:8px; }
+.tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:#fcf6e6; color:#1d0e65; border-radius:0; padding:2px 8px; margin-bottom:8px; }
 dl { margin:0; }
 dt { font-weight:650; margin-top:12px; }
 dd { margin:2px 0 0; color:#33333a; }

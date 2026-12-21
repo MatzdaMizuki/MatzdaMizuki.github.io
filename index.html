@@ -5,23 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mizuki Matsuda – Projects</title>
 <meta name="description" content="Product leader moving into engineering. Software projects from my BSc Computer Science (University of London, Goldsmiths): audio, graphics, algorithms and AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="hero">
-  <img class="portrait" src="media/mizuki.jpg" alt="Portrait of Mizuki Matsuda" width="168" height="168">
-  <p class="eyebrow">Mizuki Matsuda · Tokyo</p>
-  <h1>Product leader,<br>now building software.</h1>
-  <p class="lede">I'm finishing a BSc in Computer Science (University of London, Goldsmiths). These are the things I built along the way: audio tools, graphics, algorithms and AI. Each one has the code, a short demo and a write-up.</p>
-  <p class="links">
-    <a href="https://github.com/MatzdaMizuki">GitHub</a>
-    <a href="https://www.linkedin.com/in/mizuki-matsuda/">LinkedIn</a>
-  </p>
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">Mizuki Matsuda</a>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/MatzdaMizuki">GitHub</a>
+    </nav>
+    <a class="btn" href="https://www.linkedin.com/in/mizuki-matsuda/">LinkedIn</a>
+  </div>
 </header>
 
+<section class="band hero" id="top">
+  <div class="hero-inner">
+    <img class="portrait" src="media/mizuki.jpg" alt="Portrait of Mizuki Matsuda">
+    <div class="panel">
+      <p class="eyebrow">Mizuki Matsuda · Tokyo</p>
+      <h1>Product leader,<br><span class="accent">now building software.</span></h1>
+      <p class="lede">I'm finishing a BSc in Computer Science (University of London, Goldsmiths). These are the things I built along the way: audio tools, graphics, algorithms and AI. Each one has the code, a short demo and a write-up.</p>
+      <p class="links">
+        <a class="btn" href="#projects">See the projects</a>
+        <a class="btn ghost" href="https://github.com/MatzdaMizuki">GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
 <main>
-  <h2 class="section">Projects</h2>
+  <h2 class="section" id="projects">Projects</h2>
   <div class="grid">
 
     <article class="tile">
@@ -139,10 +158,16 @@
     </article>
 
   </div>
-
-  <h2 class="section">About</h2>
-  <p class="about">Before software engineering I worked in product and strategy across automotive software, ridesharing, e-commerce and energy, in Japan, Europe and the Middle East. I'm now moving into hands-on technical work, and this page is where I keep the evidence: real code, short demos, and clear write-ups of what worked and what did not.</p>
 </main>
+
+<section class="about-band" id="about">
+  <div class="about-inner">
+    <div class="panel">
+      <h2>About</h2>
+      <p class="about">Before software engineering I worked in product and strategy across automotive software, ridesharing, e-commerce and energy, in Japan, Europe and the Middle East. I'm now moving into hands-on technical work, and this page is where I keep the evidence: real code, short demos, and clear write-ups of what worked and what did not.</p>
+    </div>
+  </div>
+</section>
 
 <footer>© Mizuki Matsuda · Built on GitHub Pages</footer>
 
