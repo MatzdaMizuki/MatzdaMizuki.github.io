@@ -42,14 +42,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 56px; }
 .tile > video { opacity:0; transition: opacity .25s; }
 .tile.playing > video { opacity:1; }
 
-.caption { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding: 26px;
+.caption { opacity:0; position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding: 26px;
   color:#fff; background: linear-gradient(to top, rgba(29,14,101,.93) 0%, rgba(29,14,101,.55) 45%, rgba(29,14,101,0) 75%);
-  transition: background .25s; }
+  transition: background .25s, opacity .3s; }
 .caption .course { font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; opacity:.85; font-weight:400; }
 .caption h3 { margin:4px 0 0; font-size:1.5rem; line-height:1.2; font-weight:400; }
 .caption p { margin:8px 0 0; font-size:.92rem; max-height:0; overflow:hidden; opacity:0; transition: max-height .3s, opacity .3s; }
 .caption .tags { font-size:.8rem; opacity:0; }
-.tile:hover .caption, .tile:focus-within .caption { background: linear-gradient(to top, rgba(29,14,101,.96) 0%, rgba(29,14,101,.86) 70%, rgba(29,14,101,.55) 100%); }
+.tile:hover .caption, .tile:focus-within .caption { opacity:1; background: linear-gradient(to top, rgba(29,14,101,.96) 0%, rgba(29,14,101,.86) 70%, rgba(29,14,101,.55) 100%); }
 .tile:hover .caption p, .tile:focus-within .caption p { max-height: 170px; opacity:1; }
 .actions a { display:inline-block; margin: 8px 8px 0 0; padding:6px 14px; border:1px solid rgba(255,255,255,.8); border-radius:0; color:#fff; text-decoration:none; font-size:.8rem; font-weight:400; }
 .actions a:hover, .actions a:focus-visible { background:var(--teal); border-color:var(--teal); color:#fff; }
@@ -80,3 +80,32 @@ footer { background:var(--indigo); color:rgba(255,255,255,.8); text-align:center
 }
 @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .band { padding:32px 16px; } .tile { aspect-ratio: auto; min-height: 360px; } .nav-inner { padding:10px 16px; } }
 @media (prefers-reduced-motion: reduce) { .tile > video { display:none; } * { transition:none !important; } html { scroll-behavior:auto; } }
+
+/* Illustrated cover for each card: flat colour, big title, one doodle. The real screen shows on hover. */
+.hint { margin:-8px 0 20px; color:var(--muted); font-size:.95rem; }
+.art { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  padding:22px 26px; background:var(--art-bg); color:var(--art-ink); transition: opacity .3s; pointer-events:none; }
+.art svg { width:min(56%, 240px); height:auto; margin-bottom:10px; overflow:visible; }
+.art-title { font-size:clamp(1.5rem, 2.9vw, 2.15rem); line-height:1.1; max-width:15em; }
+.art-sub { margin-top:8px; font-family:Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight:600; font-size:1.5rem; line-height:1.1; opacity:.9; }
+.f-sans .art-title { font-family:"DM Sans", Roboto, Helvetica, Arial, sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.01em; font-size:clamp(1.3rem, 2.5vw, 1.85rem); }
+.f-serif .art-title { font-family:Lora, Georgia, serif; font-weight:700; }
+.f-light .art-title { font-family:Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight:300; font-size:clamp(1.8rem, 3.4vw, 2.6rem); }
+.tile:hover > .art, .tile:focus-within > .art { opacity:0; }
+
+/* Touch screens have no hover: show the cover on top and the text below it */
+@media (hover: none) {
+  .hint { display:none; }
+  .tile { aspect-ratio:auto; min-height:0; background:var(--grey); }
+  .tile > img, .tile > video { display:none; }
+  .tile > .art { position:relative; inset:auto; aspect-ratio:4 / 3; width:100%; }
+  .tile:hover > .art, .tile:focus-within > .art { opacity:1; }
+  .caption { position:static; opacity:1; color:var(--ink); background:none !important; padding:20px 22px 24px; }
+  .caption .course { color:var(--muted); opacity:1; }
+  .caption p, .caption .tags { max-height:none; opacity:1; color:var(--body); }
+  .actions a { border-color:var(--ink); color:var(--ink); }
+}
+
+.art-course { margin-bottom:16px; padding:6px 12px; border:1.5px solid currentColor; font-family:Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight:500;
+  font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; line-height:1.2; }
+.art svg { width:min(48%, 210px); }
