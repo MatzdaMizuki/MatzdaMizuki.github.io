@@ -135,3 +135,11 @@ footer { background:var(--indigo); color:rgba(255,255,255,.8); text-align:center
 .res-links a { display:inline-block; margin:8px 8px 0 0; padding:6px 14px; border:1px solid var(--ink); text-decoration:none; font-size:.85rem; font-weight:400; }
 .res-links a:hover, .res-links a:focus-visible { background:var(--teal); border-color:var(--teal); color:#fff; }
 @media (max-width: 680px) { .res { grid-template-columns:1fr; } .res > div { grid-row:auto; } }
+
+/* About Me strengths */
+.strengths-title { margin:0 0 14px; font-size:1.4rem; color:var(--indigo); font-weight:400; }
+.strengths { display:grid; grid-template-columns:repeat(2, 1fr); gap:18px 28px; margin:0; }
+.strengths div { border-top:2px solid var(--teal); padding-top:10px; }
+.strengths dt { font-weight:500; }
+.strengths dd { margin:4px 0 0; color:var(--body); }
+@media (max-width: 680px) { .strengths { grid-template-columns:1fr; } }
