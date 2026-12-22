@@ -122,3 +122,16 @@ footer { background:var(--indigo); color:rgba(255,255,255,.8); text-align:center
 .step p { margin:0; font-size:1.05rem; color:var(--body); }
 .about + .links { margin:24px 0 0; }
 @media (max-width: 680px) { .step { grid-template-columns:1fr; } .num { font-size:2.2rem; } }
+
+/* Resources page */
+.res-eyebrow { margin-top:56px; }
+.res-title { margin:0 0 16px; font-size:clamp(2rem, 4.6vw, 3.1rem); line-height:1.12; }
+.res-list { list-style:none; margin:0; padding:0; }
+.res { display:grid; grid-template-columns:260px 1fr; gap:6px 24px; padding:24px 0; border-top:1px solid #e4e4e4; }
+.res > div { grid-row: span 2; }
+.res h3 { margin:0 0 4px; font-size:1.2rem; line-height:1.35; font-weight:400; color:var(--indigo); }
+.lang { font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:400; }
+.res p { margin:0; color:var(--body); }
+.res-links a { display:inline-block; margin:8px 8px 0 0; padding:6px 14px; border:1px solid var(--ink); text-decoration:none; font-size:.85rem; font-weight:400; }
+.res-links a:hover, .res-links a:focus-visible { background:var(--teal); border-color:var(--teal); color:#fff; }
+@media (max-width: 680px) { .res { grid-template-columns:1fr; } .res > div { grid-row:auto; } }
