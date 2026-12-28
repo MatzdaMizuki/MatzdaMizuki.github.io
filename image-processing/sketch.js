@@ -10,7 +10,10 @@ var faces;      // Array to store detected face coordinates
 var gridCols = 6; // Total columns: A, B, C (original) + D, E, F (extension)
 var gridRows = 5; // Total rows: 1-5 for different processing stages
 var canvasWidth = w * gridCols;   // Total canvas width (960px)
-var canvasHeight = h * gridRows;  // Total canvas height (600px)
+var stripH = 30;                  // Gap under rows 3 and 5 that holds the sliders
+var canvasHeight = h * gridRows + stripH * 2;  // Total canvas height (660px)
+var row4Y = h * 3 + stripH;       // Top of row 4
+var row5Y = h * 4 + stripH;       // Top of row 5
 
 // Core image processing variables - each represents a different processing stage
 var webcamImg;              // Original webcam capture
@@ -48,7 +51,7 @@ function setup() {
   console.log("Setup function started - Initializing face detection application");
   
   // Create main canvas with calculated dimensions to fit all image panels
-  createCanvas(canvasWidth, canvasHeight);
+  createCanvas(canvasWidth, canvasHeight).parent('stage');
   pixelDensity(1);  // Ensure consistent pixel handling across devices
   
   // Configure canvas context for optimal performance with frequent pixel operations
@@ -103,27 +106,12 @@ function setup() {
   // Create interactive sliders for real-time threshold adjustment
   // These sliders allow users to dynamically change processing parameters
   
-  // RGB threshold sliders (control row 3: A3-C3 threshold processing)
-  redThresholdSlider = createSlider(0, 255, 128);     // Red channel threshold
-  redThresholdSlider.position(10, canvasHeight + 10);
-  redThresholdSlider.style('width', '150px');
-  
-  greenThresholdSlider = createSlider(0, 255, 128);   // Green channel threshold
-  greenThresholdSlider.position(w + 10, canvasHeight + 10);
-  greenThresholdSlider.style('width', '150px');
-  
-  blueThresholdSlider = createSlider(0, 255, 128);    // Blue channel threshold
-  blueThresholdSlider.position(w*2 + 10, canvasHeight + 10);
-  blueThresholdSlider.style('width', '150px');
-  
-  // Color space threshold sliders (control row 5: B5-C5 threshold processing)
-  colorThresholdSlider1 = createSlider(0, 255, 128);  // HSV V-channel threshold
-  colorThresholdSlider1.position(w + 10, canvasHeight + 50);
-  colorThresholdSlider1.style('width', '150px');
-  
-  colorThresholdSlider2 = createSlider(0, 255, 128);  // LAB L-channel threshold
-  colorThresholdSlider2.position(w*2 + 10, canvasHeight + 50);
-  colorThresholdSlider2.style('width', '150px');
+  // Each slider sits directly under the panel it controls and is coloured to match
+  redThresholdSlider = makeSlider(0, h*3, 'red');
+  greenThresholdSlider = makeSlider(w, h*3, 'green');
+  blueThresholdSlider = makeSlider(w*2, h*3, 'blue');
+  colorThresholdSlider1 = makeSlider(w, row5Y + h, 'light');   // HSV V (brightness)
+  colorThresholdSlider2 = makeSlider(w*2, row5Y + h, 'light'); // LAB L (lightness)
   
   console.log("Interactive sliders created successfully");
   
@@ -136,6 +124,13 @@ function setup() {
   console.log("LAB threshold:", colorThresholdSlider2.value());
   
   console.log("Setup completed successfully - Application ready!");
+}
+function makeSlider(x, y, colourClass) {
+  let slider = createSlider(0, 255, 128);
+  slider.parent('stage');
+  slider.position(x + 4, y + 6);
+  slider.addClass('threshold ' + colourClass);
+  return slider;
 }
 ///////////////////////////////////////////////////////////////
 // MAIN DRAW LOOP - Executed continuously to update the application
@@ -170,13 +165,15 @@ function draw() {
     // LIVE CAMERA DISPLAY - Always show live webcam feed in top-left (A1)
     image(capture, 0, 0, w, h);
     
-    // UI ELEMENTS - Draw informational labels and grid references
-    drawGridLabels();
-    
     // PROCESSED IMAGE DISPLAY - Show all processed images when snapshot is active
     if (takeSnapshot) {
         displayProcessedImages();
+    } else {
+        drawStartHint();
     }
+    
+    // UI ELEMENTS - Labels are drawn last so they stay visible on the images
+    drawGridLabels();
 }
 
 ///////////////////////////////////////////////////////////////
@@ -609,18 +606,18 @@ function displayProcessedImages() {
     image(thresholdBlueImg, w*2, h*2, w, h); // C3 - Blue threshold
     
     // Row 4 (A4-C4) - Webcam redisplay and color space conversion
-    image(webcamImg, 0, h*3, w, h); // A4 - Webcam image (redisplay)
-    image(colorConvertedImg1, w, h*3, w, h); // B4 - HSV color space
-    image(colorConvertedImg2, w*2, h*3, w, h); // C4 - LAB color space
+    image(webcamImg, 0, row4Y, w, h); // A4 - Webcam image (redisplay)
+    image(colorConvertedImg1, w, row4Y, w, h); // B4 - HSV color space
+    image(colorConvertedImg2, w*2, row4Y, w, h); // C4 - LAB color space
     
     // Row 5 (A5-C5) - Face detection and color space threshold processing
-    if (faceProcessingMode > 0 && processedFaceImg) {
-        image(processedFaceImg, 0, h*4, w, h); // A5 - Processed face image
+    if (faceProcessingMode > 0 && processedFaceImg && faces && faces.length > 0 && faces[0][4] > 1) {
+        image(processedFaceImg, 0, row5Y, w, h); // A5 - Processed face image
     } else {
-        image(faceDetectedImg, 0, h*4, w, h); // A5 - Face detection
+        image(faceDetectedImg, 0, row5Y, w, h); // A5 - Face detection
     }
-    image(thresholdColorImg1, w, h*4, w, h); // B5 - HSV threshold
-    image(thresholdColorImg2, w*2, h*4, w, h); // C5 - LAB threshold
+    image(thresholdColorImg1, w, row5Y, w, h); // B5 - HSV threshold
+    image(thresholdColorImg2, w*2, row5Y, w, h); // C5 - LAB threshold
     
     // Extension: Big LAB Window (D1-F3) - 3x3 area for flow analysis
     image(labGrayscaleImg, w*3, 0, w*3, h*3); // D1-F3 - Large LAB grayscale for flow analysis
@@ -630,6 +627,7 @@ function displayProcessedImages() {
 }
 
 function drawGridLabels() {
+    noStroke();
     fill(255);
     textSize(10);
     
@@ -649,9 +647,9 @@ function drawGridLabels() {
     text("C3: Blue Threshold", w*2 + 5, h*2 + 15);
     
     // Row 4 labels (A4-C4)
-    text("A4: Webcam", 5, h*3 + 15);
-    text("B4: HSV Color Space", w + 5, h*3 + 15);
-    text("C4: LAB Color Space", w*2 + 5, h*3 + 15);
+    text("A4: Webcam", 5, row4Y + 15);
+    text("B4: HSV Color Space", w + 5, row4Y + 15);
+    text("C4: LAB Color Space", w*2 + 5, row4Y + 15);
     
     // Row 5 labels (A5-C5)
     let faceLabel = "A5: Face Detection";
@@ -661,44 +659,33 @@ function drawGridLabels() {
         case 3: faceLabel = "A5: Color Conv Face"; break;
         case 4: faceLabel = "A5: Pixelated Face"; break;
     }
-    text(faceLabel, 5, h*4 + 15);
-    text("B5: HSV Threshold", w + 5, h*4 + 15);
-    text("C5: LAB Threshold", w*2 + 5, h*4 + 15);
+    text(faceLabel, 5, row5Y + 15);
+    text("B5: HSV Threshold", w + 5, row5Y + 15);
+    text("C5: LAB Threshold", w*2 + 5, row5Y + 15);
     
     // Extension labels for D-F columns
     fill(255, 20, 147); // Dark pink for extension labels
     text("D1-F3: LAB + Optical Flow", w*3 + w*1.5, 15);
     text("Grayscale LAB with Movement Arrows", w*3 + w*1.5, 35);
     
-    // Operation instructions (always displayed)
-    fill(255, 255, 255); // White color
-    textSize(12);
-    text("Press SPACE or 'S' key, or CLICK to take snapshot", 10, canvasHeight + 90);
-    text("Snapshot taken: " + takeSnapshot, 10, canvasHeight + 110);
-    text("Face Processing: Press 0=Original, 1=Grayscale, 2=Blur, 3=Color, 4=Pixelated", 10, canvasHeight + 125);
-    
-    // Color space explanation
-    fill(200, 255, 200); // Light green
-    textSize(10);
-    text("■ Color space conversion explanation:", 10, canvasHeight + 145);
-    text("  HSV: Represents color using Hue, Saturation, Value", 10, canvasHeight + 160);
-    text("  LAB: Color representation closer to human vision. Strong against lighting changes", 10, canvasHeight + 175);
-    text("■ Threshold processing: Converts pixels larger than set value to white (255), smaller to black (0)", 10, canvasHeight + 190);
-    
-    // Slider labels (only displayed when sliders exist)
-    if (redThresholdSlider && greenThresholdSlider && blueThresholdSlider && colorThresholdSlider1 && colorThresholdSlider2) {
-        fill(255, 255, 0); // Yellow
-        textSize(10);
-        
-        // RGB threshold processing sliders (controls row 3 A3-C3)
-        text("A3 Red Threshold: " + redThresholdSlider.value(), 10, canvasHeight + 35);
-        text("B3 Green Threshold: " + greenThresholdSlider.value(), w + 10, canvasHeight + 35);
-        text("C3 Blue Threshold: " + blueThresholdSlider.value(), w*2 + 10, canvasHeight + 35);
-        
-        // Color space conversion threshold processing sliders (controls row 5 B5-C5)
-        text("B5 HSV Threshold: " + colorThresholdSlider1.value(), w + 10, canvasHeight + 75);
-        text("C5 LAB Threshold: " + colorThresholdSlider2.value(), w*2 + 10, canvasHeight + 75);
-    }
+    // Current value shown beside each slider
+    fill(255);
+    textSize(11);
+    text(redThresholdSlider.value(), 132, h*3 + 20);
+    text(greenThresholdSlider.value(), w + 132, h*3 + 20);
+    text(blueThresholdSlider.value(), w*2 + 132, h*3 + 20);
+    text(colorThresholdSlider1.value(), w + 132, row5Y + h + 20);
+    text(colorThresholdSlider2.value(), w*2 + 132, row5Y + h + 20);
+}
+
+// Shown in the large panel until processing has started
+function drawStartHint() {
+    noStroke();
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(22);
+    text("Press SPACE (or click here) to fill the panels", w*4.5, h*1.5);
+    textAlign(LEFT, BASELINE);
 }
 
 // Color space conversion functions
@@ -772,13 +759,8 @@ function mousePressed() {
     console.log("Mouse clicked at coordinates: (" + mouseX + ", " + mouseY + ")");
     
     // Prevent snapshot when clicking on slider area (allow slider interaction)
-    if (mouseY > canvasHeight && mouseY < canvasHeight + 100) {
-        console.log("Clicked on slider area - allowing slider interaction");
-        return true; // Allow slider operation
-    }
-    
     // Trigger snapshot when clicking on main canvas area
-    if (mouseY < canvasHeight) {
+    if (mouseX >= 0 && mouseX < canvasWidth && mouseY >= 0 && mouseY < canvasHeight) {
         console.log("Canvas click detected - taking snapshot!");
         takeSnapshot = true;
     }

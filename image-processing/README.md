@@ -5,6 +5,8 @@ A single web page that takes a webcam snapshot and shows it through a pipeline o
 Try it at https://matzdamizuki.github.io/image-processing/ (allow camera access, press Space).
 Demo video: https://youtu.be/JxhutHg8yEY
 
+The web demo's layout was updated after submission: on-page instructions, each slider under its own panel with matching colours, and buttons for the face modes. The demo video shows the submitted layout.
+
 ## What it does
 - **Grayscale** using the luminance formula, with a 20% brightness boost.
 - **RGB channel separation** and **thresholding** of each channel with live sliders.

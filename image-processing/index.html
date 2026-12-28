@@ -9,17 +9,46 @@
     <script src="./libraries/objectdetect.frontalface.js"></script>
     <script src="./libraries/flow.js"></script>
     <script src="sketch.js"></script>
+    <style>
+      body { margin:10px; font:15px/1.5 system-ui,sans-serif; color:#333; }
+      .guide { max-width:960px; }
+      .guide h1 { font-size:1.3rem; margin:0 0 4px; }
+      .guide ol { margin:0 0 8px; padding-left:22px; }
+      button { font:inherit; padding:3px 10px; cursor:pointer; }
+      #stage { position:relative; width:960px; }
+      #stage canvas { display:block; }
+      input.threshold { -webkit-appearance:none; appearance:none; width:122px; height:8px; margin:0; border-radius:4px; cursor:pointer; }
+      input.red { background:linear-gradient(90deg,#2a0000,#ff2d2d); }
+      input.green { background:linear-gradient(90deg,#002a00,#2ee04a); }
+      input.blue { background:linear-gradient(90deg,#00002a,#3d7bff); }
+      input.light { background:linear-gradient(90deg,#000,#fff); }
+      input.threshold::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid #888; }
+      input.threshold::-moz-range-thumb { width:10px; height:10px; border-radius:50%; background:#fff; border:3px solid #888; }
+    </style>
 </head>
 
 <body>
-    <!-- P5.js creates canvas here -->
-    <div style="position:absolute; top:720px; left:10px; max-width:940px; font:15px/1.5 system-ui,sans-serif; color:#333;">
-      <p><b>Webcam image-processing demo.</b> Allow camera access, then press <b>Space</b> (or click the grid) to take a snapshot.
-      Each panel shows a stage: grayscale, RGB channels, thresholds (sliders), HSV and LAB colour spaces and face detection.
-      Keys <b>0-4</b> change how the detected face is shown. The large LAB panel shows movement as optical-flow arrows.
-      Nothing is uploaded; everything runs in your browser.
-      <a href="https://github.com/MatzdaMizuki/MatzdaMizuki.github.io/tree/main/image-processing">Code and notes</a> &middot; <a href="../">Back to portfolio</a></p>
+    <div class="guide">
+      <h1>Webcam image-processing demo</h1>
+      <ol>
+        <li><b>Allow camera access.</b> Your live picture appears in panel A1.</li>
+        <li><b>Press Space</b> (or click the grid) to fill the other panels.</li>
+        <li><b>Drag the coloured sliders</b> to change each threshold.</li>
+        <li><b>Press 0, 1, 2, 3 or 4</b> (no Shift needed) to change the face in A5:
+          0 detection, 1 grayscale, 2 blur, 3 colour converted, 4 pixelated.</li>
+        <li><b>Move your head</b> to see optical-flow arrows in the large panel.</li>
+      </ol>
+      <p><button type="button" onclick="takeSnapshot = true; this.blur()">Start processing</button>
+        Face:
+        <button type="button" onclick="faceProcessingMode = 0">0 Detect</button>
+        <button type="button" onclick="faceProcessingMode = 1">1 Gray</button>
+        <button type="button" onclick="faceProcessingMode = 2">2 Blur</button>
+        <button type="button" onclick="faceProcessingMode = 3">3 Colour</button>
+        <button type="button" onclick="faceProcessingMode = 4">4 Pixel</button></p>
     </div>
+    <div id="stage"></div>
+    <p class="guide">Nothing is uploaded; everything runs in your browser.
+      <a href="https://github.com/MatzdaMizuki/MatzdaMizuki.github.io/tree/main/image-processing">Code and notes</a> &middot; <a href="../">Back to portfolio</a></p>
 </body>
 
 </html>
