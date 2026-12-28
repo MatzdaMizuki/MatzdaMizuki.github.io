@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizuki Matsuda – Fire TV review report</title><meta name="description" content="Can a model find the unhappy customers in Amazon Fire TV Stick reviews?">
+<meta property="og:type" content="article"><meta property="og:title" content="Fire TV review report"><meta property="og:description" content="Can a model find the unhappy customers in Amazon Fire TV Stick reviews?">
+<meta property="og:url" content="https://matzdamizuki.github.io/fire-tv/report.html"><meta property="og:image" content="https://matzdamizuki.github.io/media/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=DM+Sans:wght@500;700&family=Lora:wght@600;700&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+.report{max-width:780px;margin:0 auto;padding:40px 20px 80px;line-height:1.75}
+.report h1{font-size:1.9rem;margin-top:2.2em}.report h2{margin-top:2em}.report h3{margin-top:1.6em}
+.report h1.title{margin-top:0;line-height:1.25}
+.keys{display:grid;gap:12px;margin:28px 0}.key{background:#fff4cc;color:#1d1d1f;border-radius:14px;padding:16px 20px}
+.key b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}.key strong{font-size:1.7rem}
+.dl{display:inline-block;margin:8px 12px 0 0}
+.scroll{overflow-x:auto}.report table,.concept table{border-collapse:collapse;width:100%;font-size:.92rem}
+.report td,.report th{border-bottom:1px solid #8884;padding:6px 10px;text-align:left}
+.report code{font-size:.88em}.report blockquote{border-left:4px solid #8886;margin-left:0;padding-left:16px}
+details.code{margin:14px 0}details.code summary{cursor:pointer;font-weight:500}
+.highlight{background:#f6f8fa;color:#1d1d1f;border-radius:10px;padding:4px 14px;font-size:.82rem;line-height:1.5}
+.highlight pre{white-space:pre-wrap;overflow-wrap:anywhere}
+button.term{all:unset;cursor:pointer;border-bottom:2px dotted #e5703e}button.term:focus-visible{outline:2px solid #e5703e}
+#pop{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:#fff;color:#1d1d1f;border:2px solid #1d0e65;border-radius:14px;padding:16px 44px 16px 20px;box-shadow:0 10px 30px #0004;z-index:50;line-height:1.55}
+#pop a{color:#1d0e65;font-weight:500}#pop .x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:1.5rem;cursor:pointer;color:#1d1d1f}
+.concept{border-bottom:1px solid #8884;padding:18px 0;scroll-margin-top:90px}.concept h3{margin:0 0 6px}.concept h3 span{font-weight:400;font-size:.9rem;margin-left:10px}
+.concept p{margin:6px 0}.concept a{margin-right:14px;display:inline-block}
+@media print{.site-nav,footer,.dl,.hint,#pop,.code summary{display:none!important}.report{padding:0;max-width:none;font-size:11pt}
+button.term{border:0}body{background:#fff!important;color:#000!important}.highlight{font-size:8.5pt}h1,h2,h3{break-after:avoid}.key{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header class="site-nav"><div class="nav-inner"><a class="brand" href="/index.html">Mizuki Matsuda</a>
+<nav><a href="/index.html#projects">Projects</a><a href="/about.html">About Me</a><a href="/resources.html">Resources</a><a href="/concepts.html">Key concepts</a><a href="https://github.com/MatzdaMizuki">GitHub</a></nav>
+<a class="btn" href="https://www.linkedin.com/in/mizuki-matsuda/">LinkedIn</a></div></header>
+<main class="report">
+<p class="eyebrow">CM3060 · Natural Language Processing</p>
+<h1 class="title">Amazon Fire TV Stick reviews: can a model find the unhappy customers?</h1>
+<p><b>Mizuki Matsuda</b>. I used to work as a Senior Product Manager for the Amazon Fire TV Stick in Europe. This project uses only publicly available data.</p>
+<p><a class="btn dl" href="report.pdf" download="Fire_TV_sentiment_report.pdf">Download as PDF</a><a class="dl" href="/concepts.html">Key concepts explained</a></p>
+<p class="hint">Tap a <button type="button" class="term" data-k="tfidf">dotted word</button> for a plain explanation.</p>
+<div class="keys">
+<div class="key"><b>Objective 1</b>Build a sentiment classifier from scratch, rather than rely on an off-the-shelf service, and compare a traditional statistical model against a modern deep-learning model on real-world data.</div>
+<div class="key"><b>Objective 2</b>Assess each approach’s practical use and cost, for any product manager analysing feedback. A start-up may reasonably accept slightly lower accuracy from a cheaper, faster model.</div>
+<div class="key"><b>The data</b><strong>43.9 million</strong> Electronics reviews in the public dataset (1996–2023), filtered down to Fire TV devices.</div>
+</div>
+<style>
+.highlight pre, .jp-RenderedText pre, pre, code {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
+.jp-Cell-inputArea, .highlight, .jp-InputArea-editor { overflow: visible !important; }
+.highlight pre, .jp-RenderedText pre { font-size: 11px !important; line-height: 1.35 !important; }
+table { table-layout: auto !important; width: 100% !important; }
+td, th { word-break: break-word; }
+@media print { .jp-CodeCell { break-inside: avoid-page; } }
+</style>
+
+
+<p><strong>Comparative study: a statistical model (<button class="term" data-k="tfidf" type="button">TF-IDF</button> + <button class="term" data-k="logreg" type="button">Logistic Regression</button>) vs. a modern deep-learning model (<button class="term" data-k="finetune" type="button">fine-tuned</button> <button class="term" data-k="distilbert" type="button">DistilBERT</button>).</strong></p>
+<p>Dataset: Amazon Reviews 2023 (McAuley-Lab), <em>Electronics</em> category, filtered to <strong>Amazon Fire TV</strong> products.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>I. Introduction</strong></td>
+<td>domain, objectives, dataset, evaluation methodology</td>
+</tr>
+<tr>
+<td><strong>Data acquisition</strong></td>
+<td>code that builds the dataset (Section 3)</td>
+</tr>
+<tr>
+<td><strong>II. Implementation</strong></td>
+<td>preprocessing · baseline · two classifiers (Sections 5–7)</td>
+</tr>
+</tbody>
+</table></div>
+<h1>I. Introduction</h1>
+<h2>1. Domain-specific area</h2>
+<p>This project tackles sentiment analysis of customer product reviews — a text-classification task in which free-text opinions are automatically labelled as positive or negative. Online reviews strongly influence consumer purchasing decisions and have become a major, large-scale channel of product feedback for manufacturers. The challenge is one of scale: popular products attract enormous volumes of reviews, far beyond what any team can read manually, which is precisely why automated opinion mining has become an established research area and a standard industry capability.</p>
+<p>I focus on the Amazon Fire TV streaming device. I chose this domain for two reasons. First, from my experience as a Senior Product Manager at Amazon (2018–2019), I know that popular devices receive large volumes of reviews, making timely manual analysis difficult. Second, Fire TV sits within the fast-growing and competitive smart-home market, where its Alexa voice-control capability is a key differentiator that reduces the friction of typing searches on a remote.</p>
+<p>The objective of this work is to build a sentiment classifier from scratch — rather than rely on an off-the-shelf service — and to compare a traditional statistical model against a modern deep-learning model on this real-world data. While the present scope is limited to binary positive/negative sentiment, it is intended as a foundation for deeper driver analysis: for example, is Alexa genuinely associated with positive reviews, and do specific hardware issues recur in negative ones?</p>
+<h2>2. Objectives</h2>
+<p>The primary objective is to build and compare two models — <button class="term" data-k="tfidf" type="button">TF-IDF</button> features with <button class="term" data-k="logreg" type="button">Logistic Regression</button>, and a <button class="term" data-k="finetune" type="button">fine-tuned</button> <button class="term" data-k="distilbert" type="button">DistilBERT</button> — predicting positive (4–5★) versus negative (1–2★) sentiment from review text, discarding ambiguous 3★ reviews. Effectiveness is measured against the sentiment implied by the star rating, using overall <button class="term" data-k="accuracy" type="button">accuracy</button> and, as the headline metric, <button class="term" data-k="macro" type="button">macro-F1</button>. Macro-F1 is more informative here because the data is highly imbalanced: over 80% of reviews are 4–5★ (mean ≈ 4.3), so accuracy alone would reward simply predicting the majority class.</p>
+<p>A second objective is to assess each approach's practical applicability and cost, so the method generalises to any product manager analysing feedback. A start-up may lack the compute budget of a large company such as Amazon, so a cheaper, faster statistical model may be an acceptable trade-off for slightly lower accuracy. Both models are supervised: the label is the customer's star rating. DistilBERT additionally involves self-supervised pre-training (no human labels) before we fine-tune it.</p>
+<h2>3. Dataset Description</h2>
+<p>Large-scale downloading from Amazon's website is prohibited by its terms, so I used the Amazon Reviews 2023 dataset on <button class="term" data-k="huggingface" type="button">Hugging Face</button> (McAuley Lab), covering 1996–2023; its Electronics category alone holds ~43.9 million reviews. The data has two parts: product <button class="term" data-k="metadata" type="button">metadata</button> (I used <button class="term" data-k="asin" type="button">parent ASIN</button> and title) and the reviews file (I used the review title, body text, parent ASIN, date, and 1–5 star rating). Because titles are provided only at the parent-ASIN level, I matched on parent ASIN, which groups bundles and product generations. Data types: rating numeric, title/body free text, date timestamp, ASINs strings, verified-purchase boolean.</p>
+<p>A naive title match on "Fire TV Stick" returned over 1,300 ASINs (and "Fire TV" over 2,000) — implausible for a device with only a few variants, because the match also captures accessories and third-party items. I therefore kept only products whose title begins with "Fire TV Stick" or "Fire TV Cube" (allowing prefixes like "Certified Refurbished") and sold by Amazon, distinguishing the device from accessories sold for it. This produced 46 genuine devices (listed in the Appendix).</p>
+<h2>4. Evaluation methodology</h2>
+<p>For a product manager and customer-support team, the crucial requirement is not to miss genuinely negative feedback. Positive reviews largely confirm that the product is working as intended and rarely contain surprises or new insights. Negative reviews are where the value lies: they reveal unexpected bugs and usability problems, and they let the support team proactively follow up on dissatisfied customers — for example, someone whose device failed within a month who left a one-star review but never contacted support — which is important for retaining customers and protecting the Amazon Devices brand.¹</p>
+<p>Because surfacing negative feedback is the priority, I designate the negative review as the "positive" class to detect. This mirrors medical testing, where a "positive" test result signals the presence of the condition being screened for — here, that condition is a dissatisfied customer. The terminology is initially counter-intuitive, so the mapping is stated explicitly throughout:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><button class="term" data-k="confusion" type="button">True Positive</button> (TP)</strong></td>
+<td>Model says "positive" (negative review) and it really is negative (1–2★)</td>
+</tr>
+<tr>
+<td><strong>True Negative (TN)</strong></td>
+<td>Model says "negative" (positive review) and it really is positive (4–5★)</td>
+</tr>
+<tr>
+<td><strong>False Positive (FP)</strong></td>
+<td>Model says "positive" (negative review) but it is actually positive (4–5★) — a false alarm</td>
+</tr>
+<tr>
+<td><strong>False Negative (FN)</strong></td>
+<td>Model says "negative" (positive review) but it is actually negative (1–2★) — a missed complaint</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Complications from customer behaviour</h3>
+<p>Two real-world behaviours add noise to the labels (the star ratings we treat as ground truth):</p>
+<ol>
+<li><strong>Inverted ratings.</strong> Some customers misunderstand the scale and select 1–2 stars while writing clearly positive text. Here the model may correctly read the sentiment of the text yet be "penalised" because its prediction does not match the (mis-selected) star rating.</li>
+<li><strong>Edited reviews.</strong> Some customers first post a negative review with a low rating (e.g. "my Fire TV broke in one month", 1★), then later — after receiving good support or a replacement — raise the star rating and append an update without deleting the original complaint. Because Amazon stores only a single star value, the rating becomes positive while the text remains a mixture of negative and positive sentiment.</li>
+</ol>
+<p>These cases place a natural ceiling on achievable <button class="term" data-k="accuracy" type="button">accuracy</button>: no model can satisfy a label that contradicts its own text.</p>
+<h3>Metrics</h3>
+<p><strong>Accuracy</strong> = (TP + TN) / (TP + TN + FP + FN) answers the big-picture question, "overall, how often is it right?". Although it is the most obvious metric, accuracy is misleading on imbalanced data. As Jurafsky and Martin (2026) note, <em>"accuracy is not a good metric when the goal is to discover something that is rare, or at least not completely balanced in frequency, which is a very common situation in the world."</em> With roughly 87% of our reviews positive, a model that simply always predicts "positive review" would score about 87% accuracy while never identifying a single complaint.</p>
+<p>Following Jurafsky and Martin (2026), instead of accuracy we therefore use <strong><button class="term" data-k="precision" type="button">precision</button></strong> and <strong><button class="term" data-k="recall" type="button">recall</button></strong>:</p>
+<ul>
+<li><strong>Precision</strong> = TP / (TP + FP). Jurafsky and Martin (2026) define this as <em>"the percentage of the items that the system detected … that are in fact positive."</em> In our case: of the reviews the model flags as negative, how many truly are. Low precision wastes the PM's time on false alarms.</li>
+<li><strong>Recall</strong> = TP / (TP + FN). They define this as <em>"the percentage of items actually present in the input that were correctly identified by the system."</em> In our case: of the truly negative reviews, how many the model catches. Low recall means real complaints slip past the PM — the more costly error here.</li>
+</ul>
+<p><strong><button class="term" data-k="f1" type="button">F1-score</button></strong> = 2PR / (P + R) combines precision and recall into a single number. It is the <strong>harmonic mean</strong> of the two, not an ordinary (arithmetic) average. As Jurafsky and Martin (2026) explain, a harmonic mean is used because <em>"the harmonic mean of two values is closer to the minimum of the two values than the arithmetic mean is,"</em> and so it <em>"weighs the lower of the two numbers more heavily, which is more conservative in this situation."</em> F1 therefore stays low if either precision or recall is weak, rewarding a model that balances the two rather than excelling at one. For example, two models can share the same simple average yet earn different F1 scores:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Precision</th>
+<th>Recall</th>
+<th>Simple average</th>
+<th>F1-score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Case A</td>
+<td>90%</td>
+<td>70%</td>
+<td>80%</td>
+<td>78.8%</td>
+</tr>
+<tr>
+<td>Case B</td>
+<td>80%</td>
+<td>80%</td>
+<td>80%</td>
+<td>80.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Both cases average 80%, but F1 rewards the more balanced Case B.</em></p>
+<p><strong><button class="term" data-k="macro" type="button">Macro-F1</button></strong> averages the per-class F1-scores, giving the minority (negative-review) class equal weight to the majority. Following Jurafsky and Martin (2026), this macroaverage better reflects performance on the smaller class and is more appropriate when performance on all classes is equally important. It is therefore the headline metric for this imbalanced dataset.</p>
+<p>Given that missing complaints (false negatives) is costlier than false alarms here, I pay particular attention to negative-class recall. The equal weighting in F1 can also be generalised to the <button class="term" data-k="fbeta" type="button">Fβ-score</button> — for example F2, which weights recall twice as heavily as precision — if an even stronger emphasis on recall is desired.</p>
+<p>The metrics above were applied equally to both the statistical model and the deep-learning model. The same data were used, with an 80:20 train–test split. Because 87% of the data are positive reviews, I used a stratified split so that both the train and test sets preserve this same 87:13 positive-to-negative ratio, ensuring each set is representative and contains both classes. Because the dataset is large (~471,000 reviews), a single stratified 80:20 hold-out split already yields a test set of ~94,000 reviews that is ample and representative. <button class="term" data-k="cv" type="button">Cross-validation</button> (Jurafsky and Martin, 2026, §4.10) is most valuable when data is limited, since it reuses every example for both training and testing across folds; here it would add substantial computational cost — particularly for <button class="term" data-k="distilbert" type="button">DistilBERT</button> — for negligible gain, and is therefore not used. Lastly, for applicability, I recorded computing (training) time as a measure of cost.</p>
+<hr/>
+<p>¹ Forecasting sentiment is a foundation for deeper analysis — e.g. checking whether features the PM expected to drive satisfaction (such as Alexa voice control) actually appear in positive reviews — but that driver analysis is beyond the scope of this project.</p>
+<h1>Data acquisition &amp; setup</h1><p>Terms in this section: <button class="term" data-k="metadata" type="button">Metadata</button> · <button class="term" data-k="asin" type="button">ASIN</button> · <button class="term" data-k="huggingface" type="button">Hugging Face</button> · <button class="term" data-k="sql" type="button">SQL / DuckDB</button> · <button class="term" data-k="formats" type="button">Parquet / JSONL</button> · <button class="term" data-k="download" type="button">Cached / resumable</button> · <button class="term" data-k="eda" type="button">EDA</button></p>
+<p>The cells below obtain and filter the dataset described in Section 3.</p>
+<h2>Setup A — Identify genuine Fire TV devices</h2>
+<p>Scanning the product <button class="term" data-k="metadata" type="button">metadata</button>, a naive "fire tv" match returns 2,085 products (mostly accessories). Filtering to Amazon-sold titles beginning with "Fire TV Stick"/"Fire TV Cube" yields <strong>46 devices</strong>, <button class="term" data-k="download" type="button">cached</button> to <code>data/fire_tv_ids.parquet</code>.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">duckdb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">HfFileSystem</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">IDS</span> <span class="o">=</span> <span class="s2">"data/fire_tv_ids.parquet"</span>
+
+<span class="c1"># precise filter: Amazon-sold, title leads with the Stick/Cube device noun</span>
+<span class="n">DEVICE</span> <span class="o">=</span> <span class="p">(</span><span class="sa">r</span><span class="s2">"store IN ('Amazon','Amazon Renewed') AND regexp_matches(lower(title), "</span>
+          <span class="sa">r</span><span class="s2">"'^(certified refurbished |all-new |all new |new |introducing |amazon )*"</span>
+          <span class="sa">r</span><span class="s2">"(fire tv stick|fire tv cube)')"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">IDS</span><span class="p">):</span>
+    <span class="n">repo</span> <span class="o">=</span> <span class="s2">"datasets/McAuley-Lab/Amazon-Reviews-2023"</span>
+    <span class="n">fs</span> <span class="o">=</span> <span class="n">HfFileSystem</span><span class="p">()</span>
+    <span class="n">meta_files</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">repo</span> <span class="o">+</span> <span class="s2">"/raw_meta_Electronics/**/*.parquet"</span><span class="p">)</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"INSTALL httpfs; LOAD httpfs;"</span><span class="p">)</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"CREATE SECRET hf (TYPE huggingface, PROVIDER credential_chain);"</span><span class="p">)</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">        COPY (</span>
+<span class="s2">            SELECT DISTINCT parent_asin AS id</span>
+<span class="s2">            FROM read_parquet(</span><span class="si">{</span><span class="p">[</span><span class="sa">f</span><span class="s1">'hf://</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s1">'</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">meta_files</span><span class="p">]</span><span class="si">}</span><span class="s2">)</span>
+<span class="s2">            WHERE </span><span class="si">{</span><span class="n">DEVICE</span><span class="si">}</span>
+<span class="s2">        ) TO '</span><span class="si">{</span><span class="n">IDS</span><span class="si">}</span><span class="s2">' (FORMAT PARQUET)</span>
+<span class="s2">    """</span><span class="p">)</span>
+
+<span class="n">n_ids</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT COUNT(*) FROM '</span><span class="si">{</span><span class="n">IDS</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Genuine Fire TV streaming devices:"</span><span class="p">,</span> <span class="n">n_ids</span><span class="p">)</span>
+</pre></div>
+</details>
+<h2>Setup B — Download the Electronics reviews (resumable)</h2>
+<p>The reviews are a single 22.6 GB <code>Electronics.jsonl</code>, downloaded once with <button class="term" data-k="download" type="button">resumable</button> <code>hf_hub_download</code>. This is a no-op once the filtered dataset exists.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">hf_hub_download</span>
+
+<span class="n">OUT</span>   <span class="o">=</span> <span class="s2">"data/ftv_reviews.parquet"</span>                              <span class="c1"># final filtered output</span>
+<span class="n">JSONL</span> <span class="o">=</span> <span class="s2">"data/raw/review_categories/Electronics.jsonl"</span>          <span class="c1"># 22.6 GB raw source</span>
+
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">OUT</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Filtered dataset already present (data/ftv_reviews.parquet) — skipping the 22.6 GB download."</span><span class="p">)</span>
+<span class="k">elif</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">JSONL</span><span class="p">):</span>
+    <span class="n">JSONL</span> <span class="o">=</span> <span class="n">hf_hub_download</span><span class="p">(</span>
+        <span class="n">repo_id</span><span class="o">=</span><span class="s2">"McAuley-Lab/Amazon-Reviews-2023"</span><span class="p">,</span>
+        <span class="n">repo_type</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">,</span>
+        <span class="n">filename</span><span class="o">=</span><span class="s2">"raw/review_categories/Electronics.jsonl"</span><span class="p">,</span>
+        <span class="n">local_dir</span><span class="o">=</span><span class="s2">"data"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">JSONL</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Reviews file:"</span><span class="p">,</span> <span class="n">JSONL</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">JSONL</span><span class="p">)</span><span class="o">/</span><span class="mf">1e9</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GB)"</span><span class="p">)</span>
+</pre></div>
+</details>
+<h2>Setup C — Filter to Fire TV reviews</h2>
+<p><button class="term" data-k="sql" type="button">DuckDB</button> streams the 22.6 GB file once, keeping only Fire TV rows and writing the small result to <code>data/ftv_reviews.parquet</code>.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="n">OUT</span> <span class="o">=</span> <span class="s2">"data/ftv_reviews.parquet"</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">OUT</span><span class="p">):</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">        COPY (</span>
+<span class="s2">            SELECT asin, parent_asin, rating, title, text,</span>
+<span class="s2">                   timestamp, verified_purchase, helpful_vote</span>
+<span class="s2">            FROM read_json('</span><span class="si">{</span><span class="n">JSONL</span><span class="si">}</span><span class="s2">', format='newline_delimited', ignore_errors=true,</span>
+<span class="s2">                columns=</span><span class="se">{{</span><span class="s2">'asin':'VARCHAR','parent_asin':'VARCHAR','rating':'DOUBLE',</span>
+<span class="s2">                          'title':'VARCHAR','text':'VARCHAR','timestamp':'BIGINT',</span>
+<span class="s2">                          'verified_purchase':'BOOLEAN','helpful_vote':'BIGINT'</span><span class="se">}}</span><span class="s2">)</span>
+<span class="s2">            WHERE parent_asin IN (SELECT id FROM '</span><span class="si">{</span><span class="n">IDS</span><span class="si">}</span><span class="s2">')</span>
+<span class="s2">               OR asin        IN (SELECT id FROM '</span><span class="si">{</span><span class="n">IDS</span><span class="si">}</span><span class="s2">')</span>
+<span class="s2">        ) TO '</span><span class="si">{</span><span class="n">OUT</span><span class="si">}</span><span class="s2">' (FORMAT PARQUET)</span>
+<span class="s2">    """</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Fire TV reviews:"</span><span class="p">,</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT COUNT(*) FROM '</span><span class="si">{</span><span class="n">OUT</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</details>
+<h2>Setup D — Load &amp; explore (EDA)</h2>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="s2">"data/ftv_reviews.parquet"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rows:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="s2">"| columns:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># Rating distribution — Amazon reviews are heavily skewed positive</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"rating"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">verified_purchase:"</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"verified_purchase"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"rating"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"bar"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Star rating distribution"</span><span class="p">);</span>
+</pre></div>
+</details>
+<hr/>
+<h1>II. Implementation</h1>
+<h2>5. Data preprocessing &amp; text representation</h2>
+<p>This is a <strong>binary sentiment</strong> task: 4–5★ → positive, 1–2★ → negative, 3★ dropped. Three cleaning steps apply to both models: (1) remove non-English reviews (~2%, mostly Spanish) with fastText <code>lid.176</code>, which slightly improves both models (<button class="term" data-k="distilbert" type="button">DistilBERT</button> +0.008, statistical +0.003 <button class="term" data-k="macro" type="button">macro-F1</button>); (2) deduplicate identical texts, so no review appears in both train and test; and (3) strip Amazon's auto-generated "Five Stars"/"One Star" titles (~13%), which would otherwise leak the label.</p>
+<p>The two models are then prepared differently. The statistical model is a <strong><button class="term" data-k="bow" type="button">bag-of-words</button></strong> approach that only counts words, so the text is tidied first: lowercase, tokenize, remove punctuation/numbers, remove stopwords, and lemmatize (e.g. "running" → "run"), producing a sparse <button class="term" data-k="tfidf" type="button">TF-IDF</button> vector of up to 50,000 word/word-pair columns, each weighted by term frequency scaled down by how common the term is across the corpus.</p>
+<p>DistilBERT is pre-trained on grammar and word order, so the text is fed in almost untouched. Words outside its ~30,000-token vocabulary are split into sub-word pieces (e.g. "buffering" → "buffer" + "##ing"), so almost nothing is discarded. Stopwords like "not" and punctuation like "!!!" are kept because they carry sentiment, and lemmatization is skipped because word endings matter. Each review is capped at 256 tokens (95% of reviews fit), and each token becomes a context-dependent vector, letting the model capture negation and word order.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># ---- Language detection (English-only) with fastText lid.176 ----</span>
+<span class="c1"># Pre-computed into the `is_english` column; this cell recreates it if missing.</span>
+<span class="k">if</span> <span class="s2">"is_english"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span><span class="o">,</span><span class="w"> </span><span class="nn">fasttext</span>
+    <span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"data/lid.176.ftz"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">MODEL</span><span class="p">):</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">();</span> <span class="n">ctx</span><span class="o">.</span><span class="n">check_hostname</span> <span class="o">=</span> <span class="kc">False</span><span class="p">;</span> <span class="n">ctx</span><span class="o">.</span><span class="n">verify_mode</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">CERT_NONE</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="s2">"https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz"</span>
+        <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">ctx</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">MODEL</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">fasttext</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">MODEL</span><span class="p">)</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" "</span> <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lid</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">s</span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="s2">"en"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"strict"</span><span class="p">)</span>   <span class="c1"># -&gt; [(prob, "__label__xx")]; bypasses a numpy-2.0 wrapper bug</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"__label__"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">res</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"en"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="s2">"en"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">lid</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">txt</span><span class="p">]</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"lang"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">o</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">out</span><span class="p">];</span> <span class="n">df</span><span class="p">[</span><span class="s2">"lang_prob"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">o</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">out</span><span class="p">]</span>
+    <span class="c1"># keep English, or low-confidence non-English (ambiguous -&gt; keep)</span>
+    <span class="n">df</span><span class="p">[</span><span class="s2">"is_english"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"lang"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"en"</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"lang_prob"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.50</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"English: </span><span class="si">{</span><span class="n">df</span><span class="p">[</span><span class="s1">'is_english'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%  (</span><span class="si">{</span><span class="n">df</span><span class="p">[</span><span class="s1">'is_english'</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"non-English (dropped) top languages:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="s1">'is_english'</span><span class="p">],</span> <span class="s1">'lang'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># ---- Build the labelled dataset (shared by both models) ----</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_re</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"is_english"</span><span class="p">]]</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>   <span class="c1"># English reviews only</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+
+<span class="c1"># Remove LABEL LEAKAGE: ~13% of titles are Amazon's auto-generated "Five Stars",</span>
+<span class="c1"># "One Star", etc., which literally restate the rating. We strip these star phrases</span>
+<span class="c1"># from the title so the models must learn sentiment from real language, not the label.</span>
+<span class="n">_star</span> <span class="o">=</span> <span class="n">_re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\b(one|two|three|four|five)\s+stars?\b"</span><span class="p">,</span> <span class="n">_re</span><span class="o">.</span><span class="n">I</span><span class="p">)</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">_star</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">data</span><span class="p">[</span><span class="s2">"review"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">+</span> <span class="s2">". "</span> <span class="o">+</span> <span class="n">data</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">". "</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="p">[</span><span class="s2">"review"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"review"</span><span class="p">])</span>
+
+<span class="c1"># binary label, drop neutral 3-star</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="p">[</span><span class="s2">"rating"</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"rating"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># 1 = positive, 0 = negative</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"usable reviews:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span><span class="s2">"negative"</span><span class="p">,</span><span class="mi">1</span><span class="p">:</span><span class="s2">"positive"</span><span class="p">}))</span>
+</pre></div>
+</details>
+<p><strong>Class imbalance.</strong> The positive class dominates, so we use (i) a stratified split, and (ii) <code>class_weight="balanced"</code> for the statistical model and a balanced subsample for DistilBERT. <button class="term" data-k="accuracy" type="button">Accuracy</button> is misleading here, so macro-<button class="term" data-k="f1" type="button">F1</button> is the headline metric.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">train_df</span><span class="p">,</span> <span class="n">test_df</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">data</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"train:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">train_df</span><span class="p">),</span> <span class="s2">"| test:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_df</span><span class="p">))</span>
+
+<span class="c1"># review length (words) — informs DistilBERT max_length</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">wl</span> <span class="o">=</span> <span class="n">train_df</span><span class="p">[</span><span class="s2">"review"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"word-length  median:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">wl</span><span class="o">.</span><span class="n">median</span><span class="p">()),</span> <span class="s2">" 95th pct:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">wl</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)))</span>
+</pre></div>
+</details>
+<h2>6. Baseline performance</h2>
+<p>To judge whether either model genuinely learns sentiment, I compare against a <strong>majority-class baseline</strong> (<code>DummyClassifier</code>) that always predicts the most frequent class ("positive", ~87%). This is a standard benchmark: it sets the minimum any useful model must beat, and it exposes the weakness of <button class="term" data-k="accuracy" type="button">accuracy</button> — it scores a deceptively high <strong>0.871 accuracy</strong> yet never identifies a single negative review, giving <strong>negative-class <button class="term" data-k="f1" type="button">F1</button> = 0.00</strong> and <strong><button class="term" data-k="macro" type="button">macro-F1</button> = 0.465</strong>. This is the failure mode Jurafsky and Martin (2026) illustrate with their "Delicious Pie" example, and it is exactly why macro-F1, not accuracy, is the appropriate headline metric.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Macro-F1</th>
+<th>Neg-class F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority baseline</td>
+<td>0.871</td>
+<td>0.465</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table></div>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.dummy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DummyClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">f1_score</span><span class="p">,</span> <span class="n">classification_report</span>
+
+<span class="n">dummy</span> <span class="o">=</span> <span class="n">DummyClassifier</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"most_frequent"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_df</span><span class="p">[</span><span class="s2">"review"</span><span class="p">],</span> <span class="n">train_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">])</span>
+<span class="n">base_pred</span> <span class="o">=</span> <span class="n">dummy</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"review"</span><span class="p">])</span>
+
+<span class="n">base_acc</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">base_pred</span><span class="p">)</span>
+<span class="n">base_f1</span>  <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">base_pred</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"macro"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Baseline  accuracy=</span><span class="si">{</span><span class="n">base_acc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  macro-F1=</span><span class="si">{</span><span class="n">base_f1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</details>
+<h2>7. Comparative classification</h2>
+<h3>7a. Statistical model — TF-IDF + Logistic Regression</h3>
+<p><strong>Architecture.</strong> Each review is first converted into a sparse <strong><button class="term" data-k="tfidf" type="button">TF-IDF</button> feature vector</strong> (the frequency table of Section 5): unigrams and bigrams, capped at 50,000 features — the "<button class="term" data-k="bow" type="button">bag-of-words</button>" representation in which an input is a vector of features (Jurafsky and Martin, 2026, §4.1). The classifier is <strong><button class="term" data-k="logreg" type="button">logistic regression</button></strong>: it assigns a learned <strong>weight</strong> to each feature, computes a weighted sum of the evidence <code>z = w · x + b</code> (a <strong><button class="term" data-k="dot" type="button">dot product</button></strong> of the weights and the features, <button class="term" data-k="bias" type="button">plus a bias</button>), and passes <code>z</code> through the <strong><button class="term" data-k="sigmoid" type="button">sigmoid</button></strong> function to produce a probability between 0 and 1; a <button class="term" data-k="boundary" type="button">decision boundary</button> of 0.5 then assigns the class (Jurafsky and Martin, 2026, §4.2–4.3). Positive weights push a review towards "positive" and negative weights towards "negative", so the model is entirely linear and transparent — one interpretable weight per word or word-pair. I build it as a scikit-learn <code>Pipeline</code> (<code>TfidfVectorizer</code> → <code>LogisticRegression</code>).</p>
+<p><em>Worked example (following Jurafsky and Martin, 2026, §4.3.1).</em> To make the mechanism concrete, consider a simplified six-feature version applied to a Fire TV review:</p>
+<blockquote>
+<p>"The Fire TV Stick was a bit <strong>slow</strong> and <strong>disappointing</strong> to set up, and there are <strong>no</strong> real surprises in its plain menu. So why is it still likeable? The streaming is <strong>great</strong>, the remote is <strong>nice</strong>, and <strong>I</strong> find it <strong>easy</strong> to use. It pulled <strong>me</strong> in, and it will do the same for <strong>you</strong>."</p>
+</blockquote>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Meaning</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x1</td>
+<td>count of positive words (<em>great, nice, easy</em>)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>count of negative words (<em>slow, disappointing</em>)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>x3</td>
+<td>1 if "no" appears</td>
+<td>1</td>
+</tr>
+<tr>
+<td>x4</td>
+<td>count of I / you / me pronouns</td>
+<td>3</td>
+</tr>
+<tr>
+<td>x5</td>
+<td>1 if "!" appears</td>
+<td>0</td>
+</tr>
+<tr>
+<td>x6</td>
+<td>ln(token count) = ln(66)</td>
+<td>4.19</td>
+</tr>
+</tbody>
+</table></div>
+<p>Using the illustrative weights <code>w = [2.5, −5.0, −1.2, 0.5, 2.0, 0.7]</code> and bias <code>b = 0.1</code>:</p>
+<ol>
+<li><strong>Dot product</strong> (multiply each feature by its weight, then add them up): 2.5·3 + (−5.0)·2 + (−1.2)·1 + 0.5·3 + 2.0·0 + 0.7·4.19 = 7.5 − 10 − 1.2 + 1.5 + 0 + 2.93 = <strong>0.733</strong></li>
+<li><strong>Add the bias:</strong> 0.733 + 0.1 = <strong>0.833</strong> = z</li>
+<li><strong>Squash with the sigmoid:</strong> σ(0.833) ≈ <strong>0.70</strong></li>
+<li><strong>Decision:</strong> P(positive) = 0.70, P(negative) = 0.30 → the review is classified <strong>positive</strong>.</li>
+</ol>
+<p><em>(These six hand-picked features are only an illustration of the mechanism; our actual model applies the identical "weighted sum → sigmoid" process to the full 50,000-dimensional TF-IDF vector.)</em></p>
+<p><strong>Training.</strong> Training is supervised: the weights and bias are learned from the labelled training reviews by minimising the <strong>cross-entropy (negative log-likelihood) loss</strong> (Jurafsky and Martin, 2026, §4.5), which is smallest when the predicted probabilities match the true labels. To counter the 87:13 class imbalance I set <code>class_weight="balanced"</code>, which up-weights the minority negative class so the model is not rewarded for ignoring it. I also apply sub-linear term-frequency scaling (<code>1 + log(tf)</code>), following the textbook's recommendation to log-scale word-count features because they follow a Zipfian distribution (Jurafsky and Martin, 2026, §4.3.2).</p>
+<p><strong>Optimisation.</strong> The cross-entropy loss for logistic regression is <strong><button class="term" data-k="convex" type="button">convex</button></strong> (Jurafsky and Martin, 2026, §4.6) — bowl-shaped, with a single lowest point — so gradient-based optimisation is guaranteed to reach the global minimum with no local minima to get stuck in; scikit-learn uses the <code>lbfgs</code> solver, a batch form of the gradient descent the textbook describes. To prevent overfitting in the 50,000-dimensional feature space — where a rare word could otherwise receive an extreme weight — <strong><button class="term" data-k="ridge" type="button">L2 ("ridge") regularisation</button></strong> is applied, controlled by <code>C = 1.0</code> (Jurafsky and Martin, 2026, §4.14).</p>
+<p><strong>Design choices.</strong></p>
+<p><em>Classifier — Logistic Regression rather than Naive Bayes.</em> Both are standard traditional classifiers for text (VanderPlas, 2016, pp. 382–390), but they decide differently. Naive Bayes learns what each class <em>looks like</em> — a profile of the words typical of positive and of negative reviews — and assigns a new review to the class it most resembles; Logistic Regression instead learns the <strong>decision boundary</strong> directly, weighing which words separate positive from negative. By analogy, to tell cats from dogs, Naive Bayes describes a typical cat and a typical dog and checks which a new animal resembles, whereas Logistic Regression learns the line that best separates the two. I chose Logistic Regression because it does not assume words are independent — so it handles correlated features (e.g. "not" and "good") more sensibly — and it typically performs at least as well as Naive Bayes given sufficient data, while remaining fully interpretable.</p>
+<p><em>Feature representation — frequency vs. binary presence.</em> For sentiment, it is sometimes observed that whether a word appears can matter more than how often. I nonetheless use TF-IDF because (i) reviews are short (median 14 words), so most words appear only once and the distinction rarely arises; (ii) sub-linear scaling (<code>1 + log(tf)</code>) already applies diminishing returns to repeated words, approximating a binary signal; and (iii) IDF down-weights ubiquitous words. To confirm this is not a costly choice, I compared three feature schemes under the same classifier; all fell within 0.007 <button class="term" data-k="macro" type="button">macro-F1</button> (TF-IDF 0.883, binary 0.888, raw counts 0.890), so the representation is not critical here, and TF-IDF is retained as the standard, interpretable option.</p>
+<p><strong>Strengths (in context).</strong> The model's key advantage is <strong>interpretability</strong> (Jurafsky and Martin, 2026, §4.13): the learned weights can be read directly. Its most positive features are <em>love, great, easy, excellent, amazing, perfect</em>; its most negative are <em>returning, disappointed, useless, terrible, garbage, junk</em>. This directly serves the product-manager goal of surfacing the vocabulary of complaints, and confirms that Fire TV sentiment is largely lexical. It is also very cheap (≈ 30 s to train on a CPU), stable, and has few hyperparameters.</p>
+<p><strong>Weaknesses (in context).</strong> Because it is a bag of words, it treats each word independently and largely <strong>ignores word order and context</strong>, so it struggles with negation (e.g. "not good"); indeed, stop-word removal even strips "not", and bigrams recover only immediately adjacent pairs. Its vocabulary is also fixed at training time, so unseen words or novel phrasings carry no signal, and it has no notion of synonymy.</p>
+<p><strong>Performance.</strong> On the held-out test set it scores <strong><button class="term" data-k="accuracy" type="button">accuracy</button> 0.940 and macro-<button class="term" data-k="f1" type="button">F1</button> 0.883</strong> — far above the 0.465 baseline. It detects negative reviews well (<button class="term" data-k="recall" type="button">recall</button> 0.93) but at the cost of more false alarms (<button class="term" data-k="precision" type="button">precision</button> 0.70), a direct consequence of the balanced class weighting favouring recall on the minority class.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Macro-F1</th>
+<th>Neg precision</th>
+<th>Neg recall</th>
+<th>Neg F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TF-IDF + LogReg</td>
+<td>0.940</td>
+<td>0.883</td>
+<td>0.70</td>
+<td>0.93</td>
+<td>0.80</td>
+</tr>
+</tbody>
+</table></div>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">nltk</span><span class="o">,</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="c1"># macОS python.org builds often lack CA certs for NLTK's download server; use an</span>
+<span class="c1"># unverified context so the one-time corpus download works.</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">ssl</span><span class="o">.</span><span class="n">_create_default_https_context</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">_create_unverified_context</span>
+<span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">for</span> <span class="n">pkg</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"stopwords"</span><span class="p">,</span> <span class="s2">"wordnet"</span><span class="p">,</span> <span class="s2">"omw-1.4"</span><span class="p">]:</span>
+    <span class="n">nltk</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">stopwords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nltk.stem</span><span class="w"> </span><span class="kn">import</span> <span class="n">WordNetLemmatizer</span>
+
+<span class="n">STOP</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">stopwords</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"english"</span><span class="p">))</span>
+<span class="n">lemm</span> <span class="o">=</span> <span class="n">WordNetLemmatizer</span><span class="p">()</span>
+<span class="n">token_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z]+"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""lowercase -&gt; tokenize -&gt; drop stopwords/short -&gt; lemmatize"""</span>
+    <span class="n">toks</span> <span class="o">=</span> <span class="n">token_re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lemm</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">STOP</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># quick sanity check</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">preprocess</span><span class="p">(</span><span class="s2">"This Fire TV Stick is AMAZING, streaming was buffering though!"</span><span class="p">))</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span>
+
+<span class="n">clf</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"tfidf"</span><span class="p">,</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">preprocessor</span><span class="o">=</span><span class="n">preprocess</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+                              <span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_features</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">sublinear_tf</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s2">"balanced"</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)),</span>
+<span class="p">])</span>
+<span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_df</span><span class="p">[</span><span class="s2">"review"</span><span class="p">],</span> <span class="n">train_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">])</span>
+
+<span class="n">lr_pred</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"review"</span><span class="p">])</span>
+<span class="n">lr_acc</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">lr_pred</span><span class="p">)</span>
+<span class="n">lr_f1</span>  <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">lr_pred</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"macro"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TF-IDF + LogReg  accuracy=</span><span class="si">{</span><span class="n">lr_acc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  macro-F1=</span><span class="si">{</span><span class="n">lr_f1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">test_df</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">lr_pred</span><span class="p">,</span> <span class="n">target_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"negative"</span><span class="p">,</span><span class="s2">"positive"</span><span class="p">]))</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># Interpretability: most informative words</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">vec</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"tfidf"</span><span class="p">];</span> <span class="n">lr</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"lr"</span><span class="p">]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">vec</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">());</span> <span class="n">coef</span> <span class="o">=</span> <span class="n">lr</span><span class="o">.</span><span class="n">coef_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"TOP POSITIVE:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">coef</span><span class="p">)[</span><span class="o">-</span><span class="mi">12</span><span class="p">:]][::</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"TOP NEGATIVE:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">coef</span><span class="p">)[:</span><span class="mi">12</span><span class="p">]]))</span>
+</pre></div>
+</details>
+<h3>7b. Deep-learning model — fine-tuned DistilBERT</h3>
+<p><strong>Architecture.</strong> <button class="term" data-k="distilbert" type="button">DistilBERT</button> is a pre-trained Transformer (~66M parameters, 6 layers) — a distilled BERT. Each review enters as WordPiece sub-word tokens (capped at 256) with a <code>[CLS]</code> token; through stacked self-attention layers it builds a contextual embedding per token, and the final <code>[CLS]</code> vector feeds a linear classification head. Unlike Section 7a, it learns its own features from the token sequence rather than using hand-designed counts (Jurafsky and Martin, 2026, §4.1, Ch. 6). I implement it with <button class="term" data-k="huggingface" type="button">Hugging Face</button> Transformers and PyTorch.</p>
+<p><strong>Training &amp; optimisation.</strong> DistilBERT is first self-supervised pre-trained by its authors, then I <button class="term" data-k="finetune" type="button">fine-tune</button> all ~66M weights on the Fire TV reviews with the same cross-entropy loss, using a balanced 8,000-review subsample for 2 epochs. Its loss surface is non-convex (Jurafsky and Martin, 2026, §4.6), so I use AdamW with a gentle learning rate (2×10⁻⁵) that nudges rather than overwrites the pre-trained knowledge. Training runs ~15 minutes on the Apple M2 GPU (MPS).</p>
+<p><strong>Strengths &amp; weaknesses.</strong> Reading tokens in context, it handles negation, contrast and paraphrase, and via transfer learning reaches high accuracy from a small sample; it is the best model here. But it is far more expensive (~15 min GPU vs ~30 s CPU), largely a black box, and may inherit biases from pre-training.</p>
+<p><strong>Performance.</strong> Accuracy <strong>0.956</strong>, macro-F1 <strong>0.907</strong> — the best of the three, improving most on the negative class (F1 0.84).</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># install once (held until now to keep bandwidth for the 22.6 GB download)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span><span class="o">,</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"transformers"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"torch"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pip"</span><span class="p">,</span> <span class="s2">"install"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">])</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">device</span> <span class="o">=</span> <span class="s2">"mps"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">mps</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"device:"</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># Balanced subsample so DistilBERT trains in minutes on M2</span>
+<span class="n">N_PER_CLASS</span> <span class="o">=</span> <span class="mi">4000</span>   <span class="c1"># raise if you have time; lower if it's slow</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">balanced</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">pos</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">label</span> <span class="o">==</span> <span class="mi">1</span><span class="p">];</span> <span class="n">neg</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">label</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pos</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">neg</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">pos</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">),</span> <span class="n">neg</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)]</span>
+                     <span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">frac</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">bert_train</span> <span class="o">=</span> <span class="n">balanced</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">N_PER_CLASS</span><span class="p">)</span>
+<span class="n">bert_test</span>  <span class="o">=</span> <span class="n">test_df</span>            <span class="c1"># evaluate on the full, realistic (imbalanced) test set</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"bert train:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bert_train</span><span class="p">),</span> <span class="s2">"| test:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bert_test</span><span class="p">))</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForSequenceClassification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span>
+
+<span class="n">CKPT</span> <span class="o">=</span> <span class="s2">"distilbert-base-uncased"</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">CKPT</span><span class="p">)</span>
+<span class="n">MAXLEN</span> <span class="o">=</span> <span class="mi">256</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReviewDS</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frame</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">texts</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"review"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+        <span class="n">enc</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">texts</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="n">MAXLEN</span><span class="p">,</span>
+                  <span class="n">padding</span><span class="o">=</span><span class="s2">"max_length"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">enc</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"labels"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">])}</span>
+
+<span class="n">train_dl</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">ReviewDS</span><span class="p">(</span><span class="n">bert_train</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">test_dl</span>  <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">ReviewDS</span><span class="p">(</span><span class="n">bert_test</span><span class="p">),</span>  <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">CKPT</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">2e-5</span><span class="p">)</span>
+<span class="n">EPOCHS</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">EPOCHS</span><span class="p">):</span>
+    <span class="n">running</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">train_dl</span><span class="p">):</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">batch</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+        <span class="n">running</span> <span class="o">+=</span> <span class="n">out</span><span class="o">.</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">50</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_dl</span><span class="p">)</span><span class="si">}</span><span class="s2"> loss </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"== epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> mean loss </span><span class="si">{</span><span class="n">running</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">train_dl</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> =="</span><span class="p">)</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="c1"># Evaluate on the full imbalanced test set</span>
+<span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">();</span> <span class="n">preds</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">test_dl</span><span class="p">:</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"labels"</span><span class="p">)</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">batch</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>
+        <span class="n">preds</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+<span class="n">bert_acc</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">bert_test</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">preds</span><span class="p">)</span>
+<span class="n">bert_f1</span>  <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">bert_test</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">preds</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"macro"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DistilBERT  accuracy=</span><span class="si">{</span><span class="n">bert_acc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  macro-F1=</span><span class="si">{</span><span class="n">bert_f1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">bert_test</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">preds</span><span class="p">,</span> <span class="n">target_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"negative"</span><span class="p">,</span><span class="s2">"positive"</span><span class="p">]))</span>
+</pre></div>
+</details>
+<h3>7c. Comparison &amp; discussion</h3>
+<p>The cell below tabulates accuracy and macro-F1 for the baseline and both models; the discussion adds the negative class and cost.</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"model"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Majority baseline"</span><span class="p">,</span> <span class="s2">"TF-IDF + LogReg"</span><span class="p">,</span> <span class="s2">"DistilBERT (fine-tuned)"</span><span class="p">],</span>
+    <span class="s2">"accuracy"</span><span class="p">:[</span><span class="n">base_acc</span><span class="p">,</span> <span class="n">lr_acc</span><span class="p">,</span> <span class="n">bert_acc</span><span class="p">],</span>
+    <span class="s2">"macro_F1"</span><span class="p">:[</span><span class="n">base_f1</span><span class="p">,</span>  <span class="n">lr_f1</span><span class="p">,</span>  <span class="n">bert_f1</span><span class="p">],</span>
+<span class="p">})</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">summary</span>
+</pre></div>
+</details>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Macro-F1</th>
+<th>Neg-class F1</th>
+<th>Training time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority baseline</td>
+<td>0.871</td>
+<td>0.465</td>
+<td>0.00</td>
+<td>—</td>
+</tr>
+<tr>
+<td>TF-IDF + LogReg</td>
+<td>0.940</td>
+<td>0.883</td>
+<td>0.80</td>
+<td>≈ 30 s (CPU)</td>
+</tr>
+<tr>
+<td>DistilBERT</td>
+<td>0.956</td>
+<td>0.907</td>
+<td>0.84</td>
+<td>≈ 15 min (GPU)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Both models clearly beat the baseline,</strong> lifting macro-F1 from 0.465 to above 0.88 — confirming they learn sentiment rather than exploiting the imbalance, and showing why macro-F1, not the baseline's high 0.871 accuracy, is the right metric.</p>
+<p><strong>DistilBERT is stronger, but only modestly</strong> (+0.024 macro-F1), with the gain concentrated on the harder negative class (recall 0.95 vs 0.93), fitting its ability to read context and order.</p>
+<p><strong>The statistical model is remarkably competitive for a fraction of the cost</strong> — 0.883 macro-F1 in ~30 s on a CPU versus ~15 min on a GPU — and is fully interpretable, directly surfacing complaint vocabulary.</p>
+<p><strong>This is the central trade-off:</strong> a team with GPU resources prioritising recall may choose DistilBERT; a start-up valuing speed, cost and interpretability may reasonably prefer TF-IDF + Logistic Regression, sacrificing only ~0.02 macro-F1. Because the star-rating labels are themselves noisy, both models sit near the practical ceiling, shrinking the gap further; whether DistilBERT's edge is statistically significant could be tested with a paired bootstrap (Jurafsky and Martin, 2026, §4.11).</p>
+<hr/>
+<h1>References</h1>
+<ul>
+<li>Jurafsky, D. and Martin, J. H. (2026) <em>Speech and Language Processing</em>. 3rd edn (draft of 6 January 2026), Chapter 4: <button class="term" data-k="logreg" type="button">Logistic Regression</button> and Text Classification.</li>
+<li>Mitchell, M., Wu, S., Zaldivar, A., Barnes, P., Vasserman, L., Hutchinson, B., Spitzer, E., Raji, I. D. and Gebru, T. (2019) 'Model cards for model reporting', <em>Proceedings of the Conference on Fairness, Accountability, and Transparency (FAccT)</em>, pp. 220–229.</li>
+<li>VanderPlas, J. (2016) <em>Python Data Science Handbook: Essential Tools for Working with Data</em>. California: O'Reilly Media, Inc., pp. 382–390.</li>
+</ul>
+<hr/>
+<h1>Appendix</h1>
+<h2>Appendix A — Fire TV devices included</h2>
+<p>The 46 genuine first-party Amazon Fire TV streaming devices (Stick and Cube variants) selected in Section 3, with per-device review counts and date ranges (also saved in <code>data/fire_tv_devices.csv</code>):</p>
+<details class="code"><summary>Show the code</summary><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/fire_tv_devices.csv"</span><span class="p">)</span>
+</pre></div>
+</details>
+<details class="code"><summary>Show the 46 devices</summary><div class="scroll"><table><tr><td>rank</td><td>asin</td><td>title</td><td>total</td><td>pos_45</td><td>neu_3</td><td>neg_12</td><td>oldest</td><td>latest</td></tr><tr><td>1</td><td>B075X8471B</td><td>Fire TV Stick with Alexa Voice Remote, streaming media player - Previous Generation</td><td>178239</td><td>150078.0</td><td>9341.0</td><td>18820.0</td><td>2016-10-25</td><td>2023-05-29</td></tr><tr><td>2</td><td>B07GZFM1ZM</td><td>Fire TV Stick 4K streaming device with Alexa Voice Remote (includes TV controls) | Dolby Vision</td><td>140751</td><td>123024.0</td><td>5707.0</td><td>12020.0</td><td>2018-11-06</td><td>2023-08-24</td></tr><tr><td>3</td><td>B0791TX5P5</td><td>Fire TV Stick streaming device with Alexa built in, includes Alexa Voice Remote, HD, latest release</td><td>88798</td><td>76061.0</td><td>3581.0</td><td>9156.0</td><td>2019-01-29</td><td>2023-08-01</td></tr><tr><td>4</td><td>B08WJSHSLC</td><td>Fire TV Stick (3rd Gen) with Alexa Voice Remote (includes TV controls) + Star Wars The Mandalorian remote cover (Grogu Green)</td><td>32110</td><td>26251.0</td><td>1403.0</td><td>4456.0</td><td>2021-04-29</td><td>2023-09-10</td></tr><tr><td>5</td><td>B08F9ZCTCL</td><td>Fire TV Stick Lite, free and live TV, Alexa Voice Remote Lite, smart home controls, HD streaming</td><td>21811</td><td>18227.0</td><td>1061.0</td><td>2523.0</td><td>2020-10-01</td><td>2023-09-01</td></tr><tr><td>6</td><td>B0C3NMZ2C7</td><td>Fire TV Stick 4K, brilliant 4K streaming quality, TV and smart home controls, free and live TV</td><td>21673</td><td>18515.0</td><td>823.0</td><td>2335.0</td><td>2021-10-13</td><td>2023-09-07</td></tr><tr><td>7</td><td>B07ZZVX1F2</td><td>Fire TV Stick with Alexa Voice Remote (includes TV controls) | HD streaming device | 2020 release</td><td>19883</td><td>17133.0</td><td>840.0</td><td>1910.0</td><td>2020-10-01</td><td>2023-05-13</td></tr><tr><td>8</td><td>B00ZVJAF9G</td><td>Fire TV Stick with Voice Remote</td><td>16395</td><td>12083.0</td><td>1397.0</td><td>2915.0</td><td>2015-11-13</td><td>2023-05-26</td></tr><tr><td>9</td><td>B07KGVB6D6</td><td>Fire TV Cube, Hands-free streaming device with Alexa, 4K Ultra HD, includes Alexa Voice Remote</td><td>10113</td><td>7722.0</td><td>771.0</td><td>1620.0</td><td>2019-10-15</td><td>2023-06-12</td></tr><tr><td>10</td><td>B0791T9CV7</td><td>Fire TV Cube (1st Gen), hands-free with Alexa and 4K Ultra HD and 2nd Gen Alexa Voice Remote - Previous Generation</td><td>6291</td><td>4266.0</td><td>710.0</td><td>1315.0</td><td>2018-11-06</td><td>2023-02-10</td></tr><tr><td>11</td><td>B01NBTFNVA</td><td>Fire TV Cube (1st Gen), hands-free with Alexa and 4K Ultra HD and 1st Gen Alexa Voice - Previous Generation</td><td>5734</td><td>3037.0</td><td>941.0</td><td>1756.0</td><td>2018-06-26</td><td>2022-09-23</td></tr><tr><td>12</td><td>B08XMDNVX6</td><td>Fire TV Cube, Hands-free streaming device with Alexa, 4K Ultra HD, includes latest Alexa Voice Remote</td><td>3409</td><td>2689.0</td><td>203.0</td><td>517.0</td><td>2021-10-21</td><td>2023-08-01</td></tr><tr><td>13</td><td>B01ETRH0AM</td><td>Certified Refurbished Fire TV Stick with Alexa Voice Remote | Streaming Media Player</td><td>3313</td><td>2452.0</td><td>150.0</td><td>711.0</td><td>2017-04-03</td><td>2022-09-20</td></tr><tr><td>14</td><td>B09KWWZ67B</td><td>Fire TV Stick Lite with 2-Year Protection Plan</td><td>3217</td><td>2589.0</td><td>175.0</td><td>453.0</td><td>2021-12-15</td><td>2023-09-07</td></tr><tr><td>15</td><td>B07GZJRP9J</td><td>Certified Refurbished Fire TV Stick 4K with Alexa Voice Remote, streaming media player</td><td>2826</td><td>2254.0</td><td>97.0</td><td>475.0</td><td>2019-04-01</td><td>2023-05-01</td></tr><tr><td>16</td><td>B07B6NM5MH</td><td>Certified Refurbished Fire TV Stick streaming media player with Alexa built in, includes Alexa Voice Remote, HD, easy set-up, released 2019</td><td>2269</td><td>1751.0</td><td>90.0</td><td>428.0</td><td>2019-03-02</td><td>2023-06-07</td></tr><tr><td>17</td><td>B085PL3BJ1</td><td>Certified Refurbished Fire TV Stick Lite with Alexa Voice Remote Lite (no TV controls) | HD streaming device | 2020 release</td><td>882</td><td>663.0</td><td>24.0</td><td>195.0</td><td>2021-02-22</td><td>2023-09-02</td></tr><tr><td>18</td><td>B00LO29KXQ</td><td>Certified Refurbished Amazon Fire TV Stick (Previous Generation - 1st)</td><td>842</td><td>597.0</td><td>47.0</td><td>198.0</td><td>2014-12-12</td><td>2022-12-30</td></tr><tr><td>19</td><td>B019KTWGMG</td><td>Certified Refurbished Fire TV Stick with Alexa Voice Remote (Previous Generation - 1st)</td><td>828</td><td>534.0</td><td>57.0</td><td>237.0</td><td>2015-07-16</td><td>2023-06-18</td></tr><tr><td>20</td><td>B0BFD4M9C8</td><td>Fire TV Cube with Alexa Voice Remote Pro</td><td>663</td><td>362.0</td><td>94.0</td><td>207.0</td><td>2022-10-26</td><td>2023-09-07</td></tr><tr><td>21</td><td>B07RQ3SWKY</td><td>Certified Refurbished Fire TV Cube, hands-free with Alexa built in, 4K Ultra HD, streaming media player, released 2019</td><td>318</td><td>221.0</td><td>16.0</td><td>81.0</td><td>2020-09-02</td><td>2023-02-25</td></tr><tr><td>22</td><td>B0B8C3WDPH</td><td>Certified Refurbished Fire TV Stick with Alexa Voice Remote (includes TV controls), HD streaming device</td><td>260</td><td>173.0</td><td>12.0</td><td>75.0</td><td>2022-10-03</td><td>2023-08-23</td></tr><tr><td>23</td><td>B07B6NFSTZ</td><td>Certified Refurbished Fire TV Cube (1st Gen), hands-free with Alexa and 4K Ultra HD and 2nd Gen Alexa Voice Remote - Previous Generation</td><td>252</td><td>176.0</td><td>21.0</td><td>55.0</td><td>2019-05-01</td><td>2023-06-16</td></tr><tr><td>24</td><td>B08YQZ6GDC</td><td>Certified Refurbished Fire TV Stick 4K Max streaming device, Wi-Fi 6, Alexa Voice Remote (includes TV controls)</td><td>206</td><td>152.0</td><td>19.0</td><td>35.0</td><td>2022-05-07</td><td>2023-08-30</td></tr><tr><td>25</td><td>B0B8C1HYY8</td><td>Certified Refurbished Fire TV Stick 4K streaming device with latest Alexa Voice Remote (includes TV controls), Dolby Vision</td><td>155</td><td>113.0</td><td>5.0</td><td>37.0</td><td>2022-09-30</td><td>2023-08-29</td></tr><tr><td>26</td><td>B08C1RDH7K</td><td>Certified Refurbished Fire TV Stick with Alexa Voice Remote (includes TV controls), HD streaming device</td><td>133</td><td>53.0</td><td>3.0</td><td>77.0</td><td>2022-06-20</td><td>2022-11-24</td></tr><tr><td>27</td><td>B07VMBCSSW</td><td>Fire TV Stick bundle with Echo Dot (3rd Gen - Charcoal)</td><td>126</td><td>111.0</td><td>5.0</td><td>10.0</td><td>2019-08-22</td><td>2023-03-19</td></tr><tr><td>28</td><td>B01ETRGE7M</td><td>Fire TV Stick | Basic Edition (International Version)</td><td>93</td><td>30.0</td><td>8.0</td><td>55.0</td><td>2017-12-02</td><td>2023-05-30</td></tr><tr><td>29</td><td>B01ETRGE68</td><td>Fire TV Stick | Basic Edition (Available for Non-US Customers Only)</td><td>88</td><td>61.0</td><td>14.0</td><td>13.0</td><td>2017-11-18</td><td>2021-02-24</td></tr><tr><td>30</td><td>B07PTMZL8T</td><td>Fire TV Stick with all-new Alexa Voice Remote bundle - includes Ethernet Adapter and 2-Year Protection Plan</td><td>35</td><td>31.0</td><td>2.0</td><td>2.0</td><td>2019-08-28</td><td>2023-03-18</td></tr><tr><td>31</td><td>B09MVM91P6</td><td>Fire TV Stick + Echo Dot (3rd Gen)</td><td>34</td><td>29.0</td><td>0.0</td><td>5.0</td><td>2021-12-29</td><td>2022-09-16</td></tr><tr><td>32</td><td>B08GTXFG73</td><td>Fire TV Stick and Echo Dot (Charcoal) bundle</td><td>29</td><td>29.0</td><td>0.0</td><td>0.0</td><td>2020-12-19</td><td>2023-02-13</td></tr><tr><td>33</td><td>B08KFR6TPG</td><td>Fire TV Stick 4K with Alexa Voice Remote (includes TV controls) and 3 months of Amazon Kids+ (with auto-renewal)</td><td>16</td><td>8.0</td><td>4.0</td><td>4.0</td><td>2021-02-21</td><td>2023-02-11</td></tr><tr><td>34</td><td>B01ETRGDV4</td><td>Fire TV Stick | Basic Edition (Available for Non-US Customers Only)</td><td>15</td><td>11.0</td><td>4.0</td><td>0.0</td><td>2017-11-30</td><td>2020-10-15</td></tr><tr><td>35</td><td>B08XWNYLKG</td><td>Fire TV Stick 4K Max (International Version) 4K streaming device, Wi-Fi 6, Alexa Voice Remote</td><td>9</td><td>3.0</td><td>4.0</td><td>2.0</td><td>2021-12-31</td><td>2022-10-25</td></tr><tr><td>36</td><td>B07V5XDKP1</td><td>Fire TV Stick 4K bundle with Fire TV Recast (DVR) and an HD Antenna</td><td>9</td><td>6.0</td><td>2.0</td><td>1.0</td><td>2019-07-29</td><td>2023-02-01</td></tr><tr><td>37</td><td>B07VWL6GH4</td><td>Fire TV Stick 4K + Amazon Basics HD Antenna + Protection Plan + Mission Cable Remote Cover (Blue)</td><td>8</td><td>5.0</td><td>1.0</td><td>2.0</td><td>2019-12-12</td><td>2023-03-22</td></tr><tr><td>38</td><td>B08KFQFC52</td><td>Fire TV Stick Lite with Alexa Voice Remote Lite (no TV controls) and 3 months of Amazon Kids+ (auto-renewal)</td><td>8</td><td>6.0</td><td>0.0</td><td>2.0</td><td>2020-12-28</td><td>2022-01-10</td></tr><tr><td>39</td><td>B08L7RPBZ1</td><td>Fire TV Stick 4K and All-new Echo Dot (Charcoal) bundle</td><td>8</td><td>7.0</td><td>0.0</td><td>1.0</td><td>2021-01-22</td><td>2023-02-05</td></tr><tr><td>40</td><td>B09GC7STM3</td><td>Fire TV Stick 4K Essentials Bundle with Remote Cover (Red) and USB Power Cable</td><td>6</td><td>4.0</td><td>1.0</td><td>1.0</td><td>2022-09-25</td><td>2023-03-30</td></tr><tr><td>41</td><td>B07BC81BTG</td><td>Fire TV Cube + Cloud Cam Security Camera</td><td>4</td><td>2.0</td><td>1.0</td><td>1.0</td><td>2018-07-07</td><td>2018-09-16</td></tr><tr><td>42</td><td>B098JMJ93W</td><td>Fire TV Stick (International Version), HD streaming device, Alexa Voice Remote</td><td>4</td><td>3.0</td><td>0.0</td><td>1.0</td><td>2021-12-30</td><td>2023-06-14</td></tr><tr><td>43</td><td>B01ETRGFA8</td><td>Fire TV Stick | Basic Edition (Available for Non-US Customers Only)</td><td>3</td><td>1.0</td><td>0.0</td><td>2.0</td><td>2019-07-03</td><td>2020-02-16</td></tr><tr><td>44</td><td>B07Z6XS5PB</td><td>Fire TV Stick + USB Power Cable + Protection Plan + Alexa Voice Remote Cover (Blue)</td><td>2</td><td>1.0</td><td>0.0</td><td>1.0</td><td>2020-07-02</td><td>2020-09-17</td></tr><tr><td>45</td><td>B07H3SLHLR</td><td>Fire TV Stick 4K bundle with Echo Dot (3rd Gen)</td><td>2</td><td>0.0</td><td>1.0</td><td>1.0</td><td>2018-11-07</td><td>2018-11-10</td></tr><tr><td>46</td><td>B0BN2BDM2L</td><td>Fire TV Stick with Alexa Voice Remote Bundle. Includes Fire TV Stick with Alexa Voice Remote (includes TV controls), HD streaming device &amp; Made For Amazon USB Power Cable</td><td>1</td><td>1.0</td><td>0.0</td><td>0.0</td><td>2023-03-16</td><td>2023-03-16</td></tr></table></div></details>
+<h2>Appendix B — Model Card</h2>
+<p>Following Mitchell et al. (2019, pp. 220–229) and Jurafsky and Martin (2026, §4.12), this model card documents the two classifiers so they can be understood, audited, and reused by other product managers.</p>
+<h3>Model details — training algorithms and parameters</h3>
+<ul>
+<li><strong>Statistical model:</strong> <button class="term" data-k="tfidf" type="button">TF-IDF</button> features (unigrams + bigrams, <code>min_df=5</code>, <code>max_features=50,000</code>, sublinear TF) + <button class="term" data-k="logreg" type="button">Logistic Regression</button> (<button class="term" data-k="ridge" type="button">L2 regularisation</button>, <code>C=1.0</code>, <code>class_weight="balanced"</code>, <code>max_iter=1000</code>). Library: scikit-learn. Training time ≈ 30 s (CPU).</li>
+<li><strong>Deep model:</strong> <code>distilbert-base-uncased</code> (~66M parameters) <button class="term" data-k="finetune" type="button">fine-tuned</button> for binary classification. Optimiser AdamW, learning rate 2e-5, batch size 16, 2 epochs, max sequence length 256 tokens. Libraries: PyTorch + <button class="term" data-k="huggingface" type="button">Hugging Face</button> Transformers. Hardware: Apple M2 (MPS GPU). Training time ≈ 15 min.</li>
+</ul>
+<h3>Training data — sources, motivation, preprocessing</h3>
+<ul>
+<li><strong>Source:</strong> Amazon Reviews 2023 (McAuley Lab, via Hugging Face), Electronics category, filtered to 46 first-party Fire TV Stick/Cube devices (reviews dated 2014–2023).</li>
+<li><strong>Motivation:</strong> a reusable foundation for product-review sentiment analysis that helps product and support teams surface negative feedback at scale.</li>
+<li><strong>Preprocessing (shared):</strong> English-only filter (fastText <code>lid.176</code>), deduplication, removal of auto-generated "N Stars" leakage titles, 3-star reviews dropped; binary label from star rating (4–5 → positive, 1–2 → negative). ≈ 471,000 labelled reviews; ≈ 87% positive.</li>
+<li><strong>Representation:</strong> statistical model — lowercase → tokenise → remove stopwords → lemmatise → TF-IDF matrix; <button class="term" data-k="distilbert" type="button">DistilBERT</button> — WordPiece sub-word tokenisation of near-raw text. DistilBERT was fine-tuned on a balanced 8,000-review subsample.</li>
+</ul>
+<h3>Evaluation data — sources, motivation, preprocessing</h3>
+<ul>
+<li><strong>Source:</strong> a held-out, stratified 20% test set (≈ 94,000 reviews) from the same corpus and preprocessing, preserving the 87:13 class ratio.</li>
+<li><strong>Motivation:</strong> estimate real-world performance on unseen reviews, with emphasis on detecting the minority negative class.</li>
+<li><strong>Metrics:</strong> <button class="term" data-k="accuracy" type="button">accuracy</button>, per-class <button class="term" data-k="precision" type="button">precision</button>/<button class="term" data-k="recall" type="button">recall</button>/<button class="term" data-k="f1" type="button">F1</button>, and <button class="term" data-k="macro" type="button">macro-F1</button> (headline), against a majority-class baseline.</li>
+</ul>
+<h3>Intended use and users</h3>
+<ul>
+<li><strong>Intended use:</strong> automatically classify the sentiment (positive/negative) of Amazon product reviews — Fire TV here, but retrainable for any product — to gauge sentiment trends and identify complaints at scale.</li>
+<li><strong>Intended users:</strong> product managers, customer-support and analytics teams.</li>
+<li><strong>Out of scope:</strong> not for high-stakes or individual-level decisions; English-language reviews only; trained on Fire TV data (2014–2023) and likely to need retraining for other products, domains, or time periods.</li>
+</ul>
+<h3>Performance and limitations</h3>
+<p>Performance on the English test set:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Macro-F1</th>
+<th>Negative-class F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority baseline</td>
+<td>0.871</td>
+<td>0.465</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>TF-IDF + LogReg</td>
+<td>0.940</td>
+<td>0.883</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>DistilBERT (fine-tuned)</td>
+<td>0.956</td>
+<td>0.907</td>
+<td>0.84</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limitations and fairness considerations:</p>
+<ul>
+<li><strong>Label noise:</strong> the star rating (ground truth) sometimes contradicts the review text (mis-clicks, edited/updated reviews), placing a natural ceiling on achievable accuracy.</li>
+<li><strong>Language:</strong> non-English reviews (≈ 2%, mostly Spanish) were removed, so the models do not serve non-English customers.</li>
+<li><strong>Domain / time:</strong> trained on first-party Fire TV streaming devices, 2014–2023; performance on other products or later periods is unverified.</li>
+<li><strong>Subgroup performance:</strong> the dataset contains no demographic attributes, so performance across demographic groups cannot be measured (and no such data were collected). Review sentiment is lower-risk than tasks such as toxicity detection, but DistilBERT may carry biases from its pre-training corpus.</li>
+<li><strong>Compute / environment:</strong> the statistical model is near-instant on CPU; DistilBERT requires a GPU/MPS and ≈ 15 minutes per training run — a relevant cost for resource-constrained teams.</li>
+</ul>
+</main>
+<div id="pop" hidden role="dialog" aria-live="polite"><button class="x" aria-label="Close">×</button><b></b><p></p><div></div></div>
+<script>
+const D={"metadata": {"n": "Metadata · メタデータ", "x": "Information that describes something. Here: each product’s name and ID, kept apart from the reviews themselves.", "l": "<a href=\"https://www.youtube.com/results?search_query=metadata%20explained%20simply\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/@SekaChan/search?query=%E3%83%A1%E3%82%BF%E3%83%87%E3%83%BC%E3%82%BF\" target=\"_blank\" rel=\"noopener\">Search せかチャン</a> "}, "asin": {"n": "ASIN and parent ASIN · 商品識別番号", "x": "Amazon’s ID code for a product. A “parent” ASIN groups versions of the same product, such as bundles or generations.", "l": "<a href=\"https://www.youtube.com/results?search_query=Amazon%20parent%20ASIN%20explained\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/results?search_query=Amazon%20%E8%A6%AAASIN%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "huggingface": {"n": "Hugging Face · ハギングフェイス", "x": "A website where people share datasets and AI models, a bit like a public library for machine learning.", "l": "<a href=\"https://www.youtube.com/results?search_query=what%20is%20Hugging%20Face\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/results?search_query=Hugging%20Face%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "sql": {"n": "SQL (database query) · SQL（データベース言語）", "x": "SQL is a language for asking a database questions. DuckDB is a small database tool that can run SQL directly on very large files.", "l": "<a href=\"https://www.youtube.com/results?search_query=SQL%20in%20plain%20English%20for%20beginners\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://youtu.be/b1PaI72vYyw\" target=\"_blank\" rel=\"noopener\">せかチャン: SQL入門</a> "}, "formats": {"n": "Parquet and JSONL · ファイル形式", "x": "Two ways of saving data. JSONL is plain text with one record per line. Parquet is a compact format that is much faster to read.", "l": "<a href=\"https://www.youtube.com/results?search_query=Parquet%20vs%20JSON%20explained\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/results?search_query=Parquet%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%BD%A2%E5%BC%8F%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "download": {"n": "Cached and resumable download · キャッシュと中断再開", "x": "Resumable: if a big download stops, it continues where it left off. Cached: the result is saved so the slow step is not repeated.", "l": "<a href=\"https://www.youtube.com/results?search_query=what%20is%20caching%20explained\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/@SekaChan/search?query=%E3%82%AD%E3%83%A3%E3%83%83%E3%82%B7%E3%83%A5\" target=\"_blank\" rel=\"noopener\">Search せかチャン</a> "}, "eda": {"n": "EDA (exploratory data analysis) · 探索的データ分析", "x": "Having a first look at the data, with counts and simple charts, before building anything.", "l": "<a href=\"https://www.youtube.com/results?search_query=exploratory%20data%20analysis%20for%20beginners\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/results?search_query=%E6%8E%A2%E7%B4%A2%E7%9A%84%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "bow": {"n": "Bag-of-words · バッグ・オブ・ワーズ", "x": "Treat a review as a bag of loose words: count which words appear and ignore their order.", "l": "<a href=\"https://youtu.be/f-pi2vkl52A\" target=\"_blank\" rel=\"noopener\">Bag of words and TF-IDF (video)</a> <a href=\"https://www.youtube.com/results?search_query=Bag%20of%20Words%20%E3%81%A8%E3%81%AF%20%E8%87%AA%E7%84%B6%E8%A8%80%E8%AA%9E%E5%87%A6%E7%90%86\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "tfidf": {"n": "TF-IDF · 単語の重要度", "x": "A score for how important a word is in one review. Frequent here but rare elsewhere scores high; common words like “the” score low.", "l": "<a href=\"https://youtu.be/f-pi2vkl52A\" target=\"_blank\" rel=\"noopener\">Bag of words and TF-IDF (video)</a> <a href=\"https://www.youtube.com/results?search_query=TF-IDF%20%E3%81%A8%E3%81%AF%20%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "logreg": {"n": "Logistic regression · ロジスティック回帰", "x": "A method that adds up the evidence for and against, then turns the total into a probability between 0 and 1.", "l": "<a href=\"https://youtu.be/yIYKR4sgzI8\" target=\"_blank\" rel=\"noopener\">StatQuest: Logistic Regression</a> <a href=\"https://youtu.be/7A05OamqCyc\" target=\"_blank\" rel=\"noopener\">ヨビノリ: AIのための数学入門 (background)</a> "}, "dot": {"n": "Dot product · 内積", "x": "Multiply each clue by how much it matters, then add everything up.", "l": "<a href=\"https://www.youtube.com/watch?v=LyGKycYT2v0\" target=\"_blank\" rel=\"noopener\">3Blue1Brown: Dot products</a> <a href=\"https://youtu.be/svm8hlhF8PA\" target=\"_blank\" rel=\"noopener\">ヨビノリ: 線形代数入門① (background)</a> "}, "bias": {"n": "Bias (starting value) · バイアス（切片）", "x": "A fixed number added to the total: the model’s starting lean before it reads any words. (This is different from “bias” meaning unfairness.)", "l": "<a href=\"https://youtu.be/yIYKR4sgzI8\" target=\"_blank\" rel=\"noopener\">StatQuest: Logistic Regression</a> <a href=\"https://www.youtube.com/c/yobinori/search?query=%E5%88%87%E7%89%87\" target=\"_blank\" rel=\"noopener\">Search ヨビノリ</a> "}, "sigmoid": {"n": "Sigmoid function · シグモイド関数", "x": "An S-shaped curve that squashes any number into the range 0 to 1, so it can be read as a probability.", "l": "<a href=\"https://youtu.be/yIYKR4sgzI8\" target=\"_blank\" rel=\"noopener\">StatQuest: Logistic Regression</a> <a href=\"https://youtu.be/7A05OamqCyc\" target=\"_blank\" rel=\"noopener\">ヨビノリ: AIのための数学入門 (background)</a> "}, "boundary": {"n": "Decision boundary · 決定境界", "x": "The dividing line between the two answers. Here: above 0.5 counts as positive, below as negative.", "l": "<a href=\"https://youtu.be/yIYKR4sgzI8\" target=\"_blank\" rel=\"noopener\">StatQuest: Logistic Regression</a> <a href=\"https://www.youtube.com/results?search_query=%E6%B1%BA%E5%AE%9A%E5%A2%83%E7%95%8C%20%E3%83%AD%E3%82%B8%E3%82%B9%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF%E5%9B%9E%E5%B8%B0\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "convex": {"n": "Convex · 凸関数", "x": "Bowl-shaped, with only one lowest point, so walking downhill always finds the best answer.", "l": "<a href=\"https://youtu.be/sDv4f4s2SB8\" target=\"_blank\" rel=\"noopener\">StatQuest: Gradient Descent</a> <a href=\"https://www.youtube.com/c/yobinori/search?query=%E5%87%B8%E9%96%A2%E6%95%B0\" target=\"_blank\" rel=\"noopener\">Search ヨビノリ</a> "}, "ridge": {"n": "L2 (“ridge”) regularisation · L2正則化（リッジ）", "x": "A penalty on very large weights, so the model does not rely too heavily on any one rare word.", "l": "<a href=\"https://youtu.be/Q81RR3yKn30\" target=\"_blank\" rel=\"noopener\">StatQuest: Ridge Regression</a> <a href=\"https://www.youtube.com/c/yobinori/search?query=%E6%AD%A3%E5%89%87%E5%8C%96\" target=\"_blank\" rel=\"noopener\">Search ヨビノリ</a> "}, "distilbert": {"n": "DistilBERT · DistilBERT（軽量版BERT）", "x": "A smaller, faster version of BERT, a language model that reads words in context, so “not good” differs from “good”.", "l": "<a href=\"https://youtu.be/GDN649X_acE\" target=\"_blank\" rel=\"noopener\">StatQuest: Encoder-only Transformers (BERT)</a> <a href=\"https://youtu.be/xzzTYL90M8s\" target=\"_blank\" rel=\"noopener\">ヨビノリ: 深層学習入門 (background)</a> "}, "finetune": {"n": "Fine-tuning · ファインチューニング", "x": "Taking a model that already knows general language and training it a bit more on one specific job, here Fire TV reviews.", "l": "<a href=\"https://www.youtube.com/results?search_query=fine-tuning%20a%20language%20model%20explained%20simply\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://youtu.be/xzzTYL90M8s\" target=\"_blank\" rel=\"noopener\">ヨビノリ: 深層学習入門 (background)</a> "}, "confusion": {"n": "True / false positives and negatives · 混同行列", "x": "Four possible outcomes: a complaint caught, a happy review correctly left alone, a false alarm, and a missed complaint.", "l": "<a href=\"https://youtu.be/Kdsp6soqA7o\" target=\"_blank\" rel=\"noopener\">StatQuest: The Confusion Matrix</a> <a href=\"https://www.youtube.com/results?search_query=%E6%B7%B7%E5%90%8C%E8%A1%8C%E5%88%97%20%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "accuracy": {"n": "Accuracy · 正解率", "x": "Out of all reviews, the share the model got right. It can mislead when one kind of review is far more common.", "l": "<a href=\"https://youtu.be/_U6CO8JvwpE\" target=\"_blank\" rel=\"noopener\">Accuracy, precision, recall, F1 (video)</a> <a href=\"https://www.youtube.com/results?search_query=%E6%AD%A3%E8%A7%A3%E7%8E%87%20%E9%81%A9%E5%90%88%E7%8E%87%20%E5%86%8D%E7%8F%BE%E7%8E%87%20F%E5%80%A4\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "precision": {"n": "Precision · 適合率", "x": "Of the reviews flagged as complaints, how many really were complaints.", "l": "<a href=\"https://youtu.be/_U6CO8JvwpE\" target=\"_blank\" rel=\"noopener\">Accuracy, precision, recall, F1 (video)</a> <a href=\"https://www.youtube.com/results?search_query=%E9%81%A9%E5%90%88%E7%8E%87%20%E5%86%8D%E7%8F%BE%E7%8E%87%20%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "recall": {"n": "Recall · 再現率", "x": "Of all the real complaints, how many the model caught.", "l": "<a href=\"https://youtu.be/_U6CO8JvwpE\" target=\"_blank\" rel=\"noopener\">Accuracy, precision, recall, F1 (video)</a> <a href=\"https://www.youtube.com/results?search_query=%E9%81%A9%E5%90%88%E7%8E%87%20%E5%86%8D%E7%8F%BE%E7%8E%87%20%E3%82%8F%E3%81%8B%E3%82%8A%E3%82%84%E3%81%99%E3%81%8F\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "macro": {"n": "Macro-F1 · マクロF1", "x": "The F1 score worked out separately for complaints and for happy reviews, then averaged, so the rare complaints count equally.", "l": "<a href=\"https://youtu.be/_U6CO8JvwpE\" target=\"_blank\" rel=\"noopener\">Accuracy, precision, recall, F1 (video)</a> <a href=\"https://www.youtube.com/results?search_query=%E3%83%9E%E3%82%AF%E3%83%AD%E5%B9%B3%E5%9D%87%20F%E5%80%A4%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "fbeta": {"n": "Fβ-score · Fβスコア", "x": "An F1 score with a dial: you choose whether missing complaints or raising false alarms matters more.", "l": "<a href=\"https://www.youtube.com/results?search_query=F%20beta%20score%20explained\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> <a href=\"https://www.youtube.com/results?search_query=F%CE%B2%E3%82%B9%E3%82%B3%E3%82%A2%20%E3%81%A8%E3%81%AF\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "f1": {"n": "F1 score · F値", "x": "One number that balances precision and recall. It is only high when both are high.", "l": "<a href=\"https://youtu.be/_U6CO8JvwpE\" target=\"_blank\" rel=\"noopener\">Accuracy, precision, recall, F1 (video)</a> <a href=\"https://www.youtube.com/results?search_query=F%E5%80%A4%20%E3%81%A8%E3%81%AF%20%E9%81%A9%E5%90%88%E7%8E%87%20%E5%86%8D%E7%8F%BE%E7%8E%87\" target=\"_blank\" rel=\"noopener\">Search YouTube</a> "}, "cv": {"n": "Cross-validation · 交差検証", "x": "Testing a model several times, each time holding back a different slice of the data.", "l": "<a href=\"https://youtu.be/fSytzGwwBVw\" target=\"_blank\" rel=\"noopener\">StatQuest: Cross Validation</a> <a href=\"https://www.youtube.com/c/yobinori/search?query=%E4%BA%A4%E5%B7%AE%E6%A4%9C%E8%A8%BC\" target=\"_blank\" rel=\"noopener\">Search ヨビノリ</a> "}},p=document.getElementById('pop');
+document.addEventListener('click',e=>{const t=e.target.closest('.term');
+if(t){const k=t.dataset.k,d=D[k];p.querySelector('b').textContent=d.n;p.querySelector('p').textContent=d.x;
+p.querySelector('div').innerHTML=d.l+' <a href="/concepts.html#'+k+'">More →</a>';p.hidden=false}
+else if(e.target.closest('#pop .x')||!e.target.closest('#pop'))p.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')p.hidden=true});
+addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+</script>
+<footer>© Mizuki Matsuda · Built on GitHub Pages</footer></body></html>
