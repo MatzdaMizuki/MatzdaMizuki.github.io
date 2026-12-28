@@ -226,7 +226,7 @@ function convertToGrayscaleWithBrightness() {
         let b = webcamImg.pixels[i + 2]; // Blue component
         
         // Convert to grayscale using luminance formula (accounts for human eye sensitivity)
-        // This formula gives more weight to green (87%) than red (30%) or blue (11%)
+        // This formula gives more weight to green (58.7%) than red (29.9%) or blue (11.4%)
         let gray = 0.299 * r + 0.587 * g + 0.114 * b;
         
         // Task 5: Increase brightness by 20% while preventing overflow
